@@ -13,7 +13,11 @@ La más reciente va primero. Fechas en hora de Colombia.
 VERSIÓN 2.6 · ÓRDENES DE TRABAJO
 --------------------------------
 
-2.6.0 · 2026-12-15 · Órdenes de trabajo con firma del contratista
+2.6.1 · 2026-12-14 · Pago en la orden de trabajo
+  - La orden tiene "Método de pago" (transferencia, efectivo…) y "Condiciones de pago" (de contado al terminar, 50 % de anticipo…), con opciones para elegir o escribir. Las ve el contratista en su enlace, en la orden impresa y en la tarjeta.
+  - Una vez firmada la orden, el método y las condiciones de pago tampoco se pueden cambiar.
+
+2.6.0 · 2026-12-14 · Órdenes de trabajo con firma del contratista
   - Nueva sección "Órdenes de trabajo" (en "Más" y en el menú): cada trabajo acordado con un contratista lleva una orden numerada OT-año-número con sede, activo, alcance, materiales, valor, forma de pago, plazos, horario, requisitos de seguridad (seguridad social, trabajo en alturas, permisos, EPP…), normas de la sede, garantía y los puntos que se revisan para recibirlo.
   - La orden se puede crear desde una solicitud o un mantenimiento (llega con sus datos) o desde cero, y guardarse como borrador antes de emitirla.
   - Al emitirla, la app da un enlace para enviarle al contratista por WhatsApp, copiarlo o compartirlo. El contratista la abre sin cuenta, la lee y la firma con el dedo en su teléfono; la firma queda guardada con nombre, documento, fecha y hora, y la app avisa cuando firma.

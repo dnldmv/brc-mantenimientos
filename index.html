@@ -2654,7 +2654,7 @@ body.estado-en-menu .estadobar { display: none; }
     <p class="credito">Desarrollado por: Daniel Morales V</p>
     <!-- Versión: el primer número sube con un cambio grande, el segundo con una función nueva
          y el tercero con un arreglo o ajuste. Se actualiza en cada publicación y se anota en changelog.txt. -->
-    <p class="version">Versión 2.6.0</p>
+    <p class="version">Versión 2.6.1</p>
   </div>
 </footer>
 
@@ -3176,7 +3176,10 @@ body.estado-en-menu .estadobar { display: none; }
       <div class="f"><label for="otContratistaTel">Teléfono (WhatsApp)</label><input id="otContratistaTel" type="tel" maxlength="30" autocomplete="off" placeholder="Ej.: 300 123 4567"></div>
       <div class="f"><label for="otContratistaCorreo">Correo</label><input id="otContratistaCorreo" type="email" maxlength="160" autocomplete="off"></div>
       <div class="f"><label for="otValor">Valor acordado (COP)</label><input id="otValor" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></div>
-      <div class="f"><label for="otFormaPago">Forma de pago</label><input id="otFormaPago" maxlength="300" autocomplete="off" placeholder="Ej.: 50 % de anticipo y 50 % al recibir a conformidad"></div>
+      <div class="f"><label for="otMetodoPago">Método de pago</label><input id="otMetodoPago" maxlength="160" autocomplete="off" list="otMetodos" placeholder="Ej.: Transferencia bancaria"></div>
+      <div class="f wide"><label for="otFormaPago">Condiciones de pago</label><input id="otFormaPago" maxlength="300" autocomplete="off" list="otCondiciones" placeholder="Ej.: 50 % de anticipo y 50 % al recibir a conformidad"><span class="hint">Elige una de la lista o escríbela. Incluye si el valor es solo mano de obra o con materiales.</span></div>
+      <datalist id="otMetodos"><option value="Transferencia bancaria"><option value="Efectivo"><option value="Cheque"><option value="Consignación bancaria"></datalist>
+      <datalist id="otCondiciones"><option value="De contado al terminar el trabajo"><option value="50 % de anticipo y 50 % al recibir a conformidad"><option value="100 % al recibir a conformidad, con el acta firmada"><option value="Contra factura, a 30 días del recibido a conformidad"></datalist>
       <div class="f"><label for="otInicio">Fecha de inicio</label><input id="otInicio" type="date"></div>
       <div class="f"><label for="otFin">Fecha de entrega</label><input id="otFin" type="date"></div>
       <div class="f"><label for="otHorario">Horario en la sede</label><input id="otHorario" maxlength="200" autocomplete="off" placeholder="Ej.: de 6:00 a 11:00 a. m., antes de abrir"></div>
@@ -10873,6 +10876,7 @@ body.estado-en-menu .estadobar { display: none; }
     pareja(dl, "Orden", codigoOT(o), true);
     pareja(dl, "Contratista", o.contratista || "—", true);
     pareja(dl, "Valor", o.valor === null || o.valor === undefined ? "—" : cop(o.valor));
+    if (o.forma_pago || o.metodo_pago) pareja(dl, "Pago", [o.forma_pago, o.metodo_pago].filter(Boolean).join(" · "), true);
     if (o.fecha_inicio || o.fecha_fin) {
       pareja(dl, "Plazo", (o.fecha_inicio ? fecha(o.fecha_inicio) : "—") + " a " + (o.fecha_fin ? fecha(o.fecha_fin) : "—"));
     }
@@ -11007,6 +11011,7 @@ body.estado-en-menu .estadobar { display: none; }
     correo: document.getElementById("otContratistaCorreo"),
     valor: document.getElementById("otValor"),
     formaPago: document.getElementById("otFormaPago"),
+    metodoPago: document.getElementById("otMetodoPago"),
     inicio: document.getElementById("otInicio"),
     fin: document.getElementById("otFin"),
     horario: document.getElementById("otHorario"),
@@ -11061,6 +11066,7 @@ body.estado-en-menu .estadobar { display: none; }
     otf.correo.value = d.contratista_correo || "";
     otf.valor.value = d.valor === null || d.valor === undefined ? "" : String(d.valor);
     otf.formaPago.value = d.forma_pago || "";
+    otf.metodoPago.value = d.metodo_pago || "";
     otf.inicio.value = d.fecha_inicio || "";
     otf.fin.value = d.fecha_fin || "";
     otf.horario.value = d.horario || "";
@@ -11109,6 +11115,7 @@ body.estado-en-menu .estadobar { display: none; }
       contratista_correo: otf.correo.value.trim() || null,
       valor: isNaN(valor) ? null : valor,
       forma_pago: otf.formaPago.value.trim() || null,
+      metodo_pago: otf.metodoPago.value.trim() || null,
       fecha_inicio: otf.inicio.value || null,
       fecha_fin: otf.fin.value || null,
       horario: otf.horario.value.trim() || null,

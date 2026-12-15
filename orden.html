@@ -259,10 +259,11 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
       doc.appendChild(m);
     }
 
-    seccion(doc, "Valor y plazos");
+    seccion(doc, "Valor, pago y plazos");
     dl = nodo("dl");
     if (o.valor !== null && o.valor !== undefined) par(dl, "Valor acordado", nodo("span", "valor", cop(o.valor)));
-    par(dl, "Forma de pago", o.forma_pago);
+    par(dl, "Condiciones de pago", o.forma_pago);
+    par(dl, "Método de pago", o.metodo_pago);
     par(dl, "Fecha de inicio", fecha(o.fecha_inicio));
     par(dl, "Fecha de entrega", fecha(o.fecha_fin));
     par(dl, "Horario en la sede", o.horario);
@@ -411,7 +412,7 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
     var cb = nodo("input");
     cb.type = "checkbox";
     chk.appendChild(cb);
-    chk.appendChild(nodo("span", "", "Leí esta orden de trabajo y acepto el valor, el alcance, los requisitos de seguridad, " +
+    chk.appendChild(nodo("span", "", "Leí esta orden de trabajo y acepto el valor, las condiciones de pago, el alcance, los requisitos de seguridad, " +
       "la garantía y los puntos que se revisarán para recibir el trabajo."));
     form.appendChild(chk);
 
