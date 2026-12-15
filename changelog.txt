@@ -10,6 +10,18 @@ Las versiones anteriores a la 2.4.2 se numeraron después, a partir del historia
 La más reciente va primero. Fechas en hora de Colombia.
 
 
+VERSIÓN 2.6 · ÓRDENES DE TRABAJO
+--------------------------------
+
+2.6.0 · 2026-12-15 · Órdenes de trabajo con firma del contratista
+  - Nueva sección "Órdenes de trabajo" (en "Más" y en el menú): cada trabajo acordado con un contratista lleva una orden numerada OT-año-número con sede, activo, alcance, materiales, valor, forma de pago, plazos, horario, requisitos de seguridad (seguridad social, trabajo en alturas, permisos, EPP…), normas de la sede, garantía y los puntos que se revisan para recibirlo.
+  - La orden se puede crear desde una solicitud o un mantenimiento (llega con sus datos) o desde cero, y guardarse como borrador antes de emitirla.
+  - Al emitirla, la app da un enlace para enviarle al contratista por WhatsApp, copiarlo o compartirlo. El contratista la abre sin cuenta, la lee y la firma con el dedo en su teléfono; la firma queda guardada con nombre, documento, fecha y hora, y la app avisa cuando firma.
+  - Una orden firmada ya no se puede cambiar: para otras condiciones se anula y se emite una nueva. El enlace de una orden anulada dice que ya no autoriza el trabajo.
+  - Acta de recibido a conformidad: se marca cada punto acordado (cumple o no cumple, con nota), la fecha real de ejecución, el resultado, fotos de antes y después, y la firma de quien recibe por la sede. Si el trabajo se recibe, el mantenimiento queda completado con esa fecha real (y el plan preventivo cuenta el siguiente desde ahí), o la solicitud queda resuelta.
+  - Gerencia ve las órdenes y sus actas sin poder cambiarlas.
+
+
 VERSIÓN 2.5 · CAMBIOS DESDE LA REVISIÓN DE LA APP
 -------------------------------------------------
 

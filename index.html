@@ -1697,7 +1697,27 @@ body.en-hoy .periodoactivo,
 body.en-planes .metrics,
 body.en-planes .controls,
 body.en-planes .filtrowrap,
-body.en-planes .periodoactivo { display: none !important; }
+body.en-planes .periodoactivo,
+body.en-ordenes .metrics,
+body.en-ordenes .controls,
+body.en-ordenes .filtrowrap,
+body.en-ordenes .periodoactivo { display: none !important; }
+
+/* ---------- Órdenes de trabajo ---------- */
+.otchecks { display: grid; gap: 6px; margin-bottom: 6px; }
+.otchecks label, .actacrit .critfila label { font-size: .88rem; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--fg); display: flex; gap: 8px; align-items: flex-start; }
+.otchecks input { width: auto; margin-top: 3px; flex: 0 0 auto; }
+.actacrit { display: grid; gap: 10px; }
+.actacrit .critfila { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; background: var(--surface); }
+.actacrit .crittexto { margin: 0 0 6px; font-size: .9rem; }
+.actacrit .critop { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.actacrit .critop input { width: auto; }
+.firmalienzo { position: relative; background: #fff; border: 2px dashed var(--line-strong); border-radius: var(--radius); touch-action: none; }
+.firmalienzo canvas { display: block; width: 100%; height: 170px; touch-action: none; cursor: crosshair; }
+.firmalienzo .firmaguia { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a94a6; pointer-events: none; font-size: .9rem; }
+.firmalienzo + .tiny { align-self: flex-start; margin-top: 6px; }
+.otenlace { width: 100%; font-family: var(--font-mono); font-size: .8rem; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--fg); }
+.otfotos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .hoyhead { margin: 16px 0 12px; }
 .hoyhead .hoysub { font-size: .86rem; color: var(--fg-muted); margin: 0; }
 .hoyhead h2 {
@@ -2531,6 +2551,7 @@ body.estado-en-menu .estadobar { display: none; }
         <div class="menuestado" id="menuEstado" hidden></div>
         <button type="button" class="destacado" id="btnNuevo" role="menuitem">Registrar mantenimiento</button>
         <button type="button" id="btnPlanes" role="menuitem">Planes preventivos</button>
+        <button type="button" id="btnOrdenes" role="menuitem">Órdenes de trabajo</button>
         <button type="button" id="btnPlantilla" role="menuitem">Cargar plantilla preventiva</button>
         <button type="button" id="btnCsv" role="menuitem">Descargar CSV</button>
         <div class="menusep"></div>
@@ -2567,6 +2588,7 @@ body.estado-en-menu .estadobar { display: none; }
     <button type="button" id="masAct">Activos</button>
     <button type="button" id="masFin">Finanzas</button>
     <button type="button" id="masPlanes">Planes preventivos</button>
+    <button type="button" id="masOrd">Órdenes de trabajo</button>
   </div>
 </nav>
 
@@ -2632,7 +2654,7 @@ body.estado-en-menu .estadobar { display: none; }
     <p class="credito">Desarrollado por: Daniel Morales V</p>
     <!-- Versión: el primer número sube con un cambio grande, el segundo con una función nueva
          y el tercero con un arreglo o ajuste. Se actualiza en cada publicación y se anota en changelog.txt. -->
-    <p class="version">Versión 2.5.6</p>
+    <p class="version">Versión 2.6.0</p>
   </div>
 </footer>
 
@@ -3135,6 +3157,88 @@ body.estado-en-menu .estadobar { display: none; }
       <button type="submit" class="primary" id="progGuardar">Programar</button>
     </div>
   </form>
+</div>
+
+<div class="overlay" id="otOverlay" hidden>
+  <form class="sheet" id="otForm" novalidate>
+    <h2 id="otTitulo">Nueva orden de trabajo</h2>
+    <p class="solguia" id="otGuia">La orden se numera sola al guardarla. El contratista la recibe por un enlace, la lee y la firma con el dedo.</p>
+    <div class="formgrid">
+      <div class="f"><label for="otPunto">Sede</label><select id="otPunto"></select></div>
+      <div class="f"><label for="otCategoria">Categoría</label><select id="otCategoria"></select></div>
+      <div class="f"><label for="otActivo">Activo (equipo)</label><select id="otActivo"></select></div>
+      <div class="f"><label for="otArea">Área o lugar</label><input id="otArea" maxlength="160" autocomplete="off" placeholder="Ej.: Cocina caliente, techo"></div>
+      <div class="f wide"><label for="otTituloTrabajo">Trabajo</label><input id="otTituloTrabajo" maxlength="160" autocomplete="off" placeholder="Ej.: Cambio de la correa del extractor"></div>
+      <div class="f wide"><label for="otAlcance">Alcance: qué se hace, cómo y qué entrega</label><textarea id="otAlcance" maxlength="6000" placeholder="Describe el trabajo paso a paso, las cantidades y lo que debe quedar funcionando."></textarea></div>
+      <div class="f wide"><label for="otMateriales">Materiales e insumos</label><textarea id="otMateriales" maxlength="3000" placeholder="Quién pone cada material y de qué referencia."></textarea></div>
+      <div class="f"><label for="otContratista">Contratista</label><input id="otContratista" maxlength="160" autocomplete="off" placeholder="Nombre o razón social"></div>
+      <div class="f"><label for="otContratistaDoc">NIT o cédula</label><input id="otContratistaDoc" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label for="otContratistaTel">Teléfono (WhatsApp)</label><input id="otContratistaTel" type="tel" maxlength="30" autocomplete="off" placeholder="Ej.: 300 123 4567"></div>
+      <div class="f"><label for="otContratistaCorreo">Correo</label><input id="otContratistaCorreo" type="email" maxlength="160" autocomplete="off"></div>
+      <div class="f"><label for="otValor">Valor acordado (COP)</label><input id="otValor" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></div>
+      <div class="f"><label for="otFormaPago">Forma de pago</label><input id="otFormaPago" maxlength="300" autocomplete="off" placeholder="Ej.: 50 % de anticipo y 50 % al recibir a conformidad"></div>
+      <div class="f"><label for="otInicio">Fecha de inicio</label><input id="otInicio" type="date"></div>
+      <div class="f"><label for="otFin">Fecha de entrega</label><input id="otFin" type="date"></div>
+      <div class="f"><label for="otHorario">Horario en la sede</label><input id="otHorario" maxlength="200" autocomplete="off" placeholder="Ej.: de 6:00 a 11:00 a. m., antes de abrir"></div>
+      <div class="f"><label for="otAutoriza">Autoriza</label><input id="otAutoriza" maxlength="160" autocomplete="off" placeholder="Nombre y cargo"></div>
+      <div class="f wide">
+        <label>Seguridad y requisitos</label>
+        <div class="otchecks" id="otRequisitos"></div>
+        <textarea id="otRequisitosOtros" maxlength="2000" placeholder="Otros requisitos, uno por línea."></textarea>
+      </div>
+      <div class="f wide"><label for="otNormas">Normas de la sede</label><textarea id="otNormas" maxlength="3000"></textarea></div>
+      <div class="f wide"><label for="otGarantia">Garantía</label><textarea id="otGarantia" maxlength="2000" placeholder="Ej.: 6 meses sobre mano de obra y repuestos instalados, contados desde el recibido a conformidad."></textarea></div>
+      <div class="f wide">
+        <label for="otCriterios">Puntos para recibir a conformidad</label>
+        <textarea id="otCriterios" maxlength="4000" rows="6"></textarea>
+        <span class="hint">Uno por línea. Son los que se revisan al final, en el acta de recibido.</span>
+      </div>
+    </div>
+    <div class="formerror" id="otError" hidden></div>
+    <div class="sheet-actions">
+      <button type="button" id="otCancelar">Cancelar</button>
+      <button type="button" id="otBorrador">Guardar borrador</button>
+      <button type="submit" class="primary" id="otEmitir">Emitir orden</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="actaOverlay" hidden>
+  <form class="sheet" id="actaForm" novalidate>
+    <h2 id="actaTitulo">Acta de recibido</h2>
+    <p class="progresumen" id="actaResumen"></p>
+    <div class="formgrid">
+      <div class="f wide">
+        <label>Puntos acordados</label>
+        <div class="actacrit" id="actaCriterios"></div>
+      </div>
+      <div class="f"><label for="actaFecha">Fecha real de ejecución</label><input id="actaFecha" type="date"><span class="hint">Si es un preventivo, el siguiente se cuenta desde esta fecha.</span></div>
+      <div class="f"><label for="actaResultado">Resultado</label><select id="actaResultado"></select></div>
+      <div class="f"><label for="actaFotosAntes">Fotos de antes (hasta 4)</label><input type="file" id="actaFotosAntes" accept="image/*" multiple></div>
+      <div class="f"><label for="actaFotosDespues">Fotos de después (hasta 4)</label><input type="file" id="actaFotosDespues" accept="image/*" multiple></div>
+      <div class="f wide"><label for="actaObs">Observaciones</label><textarea id="actaObs" maxlength="3000"></textarea></div>
+      <div class="f"><label for="actaRecibe">Recibe por la sede</label><input id="actaRecibe" maxlength="120" autocomplete="off" placeholder="Nombre"></div>
+      <div class="f"><label for="actaCargo">Cargo</label><input id="actaCargo" maxlength="80" autocomplete="off" placeholder="Ej.: Administradora"></div>
+      <div class="f wide">
+        <label>Firma de quien recibe</label>
+        <div class="firmalienzo"><canvas id="actaFirma"></canvas><span class="firmaguia" id="actaFirmaGuia">Firma aquí con el dedo</span></div>
+        <button type="button" class="tiny" id="actaFirmaBorrar">Borrar firma</button>
+      </div>
+    </div>
+    <div class="formerror" id="actaError" hidden></div>
+    <div class="sheet-actions">
+      <button type="button" id="actaCancelar">Cancelar</button>
+      <button type="submit" class="primary" id="actaGuardar">Guardar acta</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="ordDialog" hidden>
+  <div class="sheet confsheet" role="dialog" aria-modal="true" aria-labelledby="ordDialogTitulo">
+    <h2 id="ordDialogTitulo"></h2>
+    <div class="conftexto" id="ordDialogCuerpo"></div>
+    <div class="sheet-actions" id="ordDialogAcciones"></div>
+  </div>
 </div>
 
 <div id="toast" hidden></div>
@@ -4848,6 +4952,10 @@ body.estado-en-menu .estadobar { display: none; }
       el.content.appendChild(vistaPlanes());
       return;
     }
+    if (state.seccion === "ordenes") {
+      el.content.appendChild(vistaOrdenes());
+      return;
+    }
     if (state.seccion === "solicitudes") {
       el.content.appendChild(vistaSolicitudes());
       return;
@@ -5279,6 +5387,10 @@ body.estado-en-menu .estadobar { display: none; }
       bEd.textContent = "Editar";
       bEd.addEventListener("click", function () { abrirForm(r); });
       acts.appendChild(bEd);
+
+      var accOTm = r.estado !== "Completado" || ordenDe("mantenimiento_id", r.id)
+        ? accionOrden("mantenimiento_id", r.id, function () { abrirOrden(null, ordenDesdeMantenimiento(r)); }) : null;
+      if (accOTm) acts.appendChild(botonChico(accOTm.texto, "", accOTm.fn));
 
       if (state.confirmar === r.id) {
         var bSi = document.createElement("button");
@@ -5855,6 +5967,7 @@ body.estado-en-menu .estadobar { display: none; }
   /* Cierra la ventana o el menú que esté encima; dice si había alguno. */
   function cerrarCapaSuperior() {
     if (!confOverlay.hidden) { cerrarConfirmar(); return true; }
+    if (cerrarCapaOrden()) return true;
     if (!el.visorOverlay.hidden) { cerrarVisor(); return true; }
     if (!document.getElementById("compOverlay").hidden) { cerrarComprobante(); return true; }
     if (!document.getElementById("pendOverlay").hidden) { cerrarEliminarPendiente(); return true; }
@@ -6704,6 +6817,7 @@ body.estado-en-menu .estadobar { display: none; }
       cargarMovimientos();
       cargarPlanes();
       cargarComentarios();
+      cargarOrdenes();
     }
     cargarEstado();
     cargarSolicitudes();
@@ -6724,6 +6838,9 @@ body.estado-en-menu .estadobar { display: none; }
     state.seccion = "hoy";
     state.planes = [];
     state.planesCargados = false;
+    state.ordenes = [];
+    state.ordCargadas = false;
+    if (typeof cerrarCapaOrden === "function") cerrarCapaOrden();
     state.comentarios = [];
     cerrarFicha();
     state.miPunto = null;
@@ -7066,11 +7183,13 @@ body.estado-en-menu .estadobar { display: none; }
     document.body.classList.toggle("en-finanzas", state.seccion === "finanzas");
     document.body.classList.toggle("en-hoy", state.seccion === "hoy");
     document.body.classList.toggle("en-planes", state.seccion === "planes");
+    document.body.classList.toggle("en-ordenes", state.seccion === "ordenes");
+    document.getElementById("btnOrdenes").hidden = state.perfil === "punto";
     document.body.classList.toggle("modo-punto", state.perfil === "punto");
     /* El punto no tiene barra de secciones: usa el botón flotante. El coordinador, el de la barra. */
     el.fab.hidden = state.perfil !== "punto";
     el.tabNueva.hidden = state.perfil === "punto" || !puedeSolicitar();
-    el.tabMas.setAttribute("aria-pressed", state.seccion === "activos" || state.seccion === "finanzas" ? "true" : "false");
+    el.tabMas.setAttribute("aria-pressed", state.seccion === "activos" || state.seccion === "finanzas" || state.seccion === "ordenes" ? "true" : "false");
     document.title = (state.perfil === "coordinador" && nuevas ? "(" + nuevas + ") " : "") + TITULO;
   }
 
@@ -7467,6 +7586,13 @@ body.estado-en-menu .estadobar { display: none; }
       }
       menu.push({ texto: "Editar", fn: function () { abrirSolicitud(s); } });
       menu.push({ texto: "Eliminar", peligro: true, fn: function () { eliminarSolicitud(s); } });
+    }
+    if (state.perfil !== "punto" && s.estado !== SOL_NO_PROCEDE) {
+      var accOT = accionOrden("solicitud_id", s.id, function () { abrirOrden(null, ordenDesdeSolicitud(s)); });
+      if (accOT) {
+        if (ordenDe("solicitud_id", s.id)) acts.appendChild(botonChico(accOT.texto, "", accOT.fn));
+        else menu.splice(0, 0, { texto: "Generar orden de trabajo", fn: accOT.fn });
+      }
     }
     if (state.perfil !== "punto" && s.mantenimiento_id) {
       acts.appendChild(botonChico("Ver mantenimiento", "", function () { verMantenimiento(s.mantenimiento_id); }));
@@ -10558,6 +10684,914 @@ body.estado-en-menu .estadobar { display: none; }
       });
   }
 
+  /* ---------- órdenes de trabajo ---------- */
+
+  /* Cada trabajo aceptado con un contratista lleva una orden numerada (OT-año-número) con el valor,
+     el alcance, los requisitos de seguridad, la garantía y los puntos que se revisan al recibirlo.
+     El contratista la abre con un enlace propio (orden.html), la lee y la firma con el dedo.
+     Al terminar, el acta de recibido marca cada punto y cierra el mantenimiento con la fecha real. */
+
+  var OT_ESTADO_CLASS = {
+    "Borrador": "neutral",
+    "Emitida": "st-Programado",
+    "Firmada": "st-EnCurso",
+    "Recibida": "st-Completado",
+    "Anulada": "st-Pendiente"
+  };
+  var OT_ESTADO_TEXTO = {
+    "Borrador": "Borrador",
+    "Emitida": "Esperando firma",
+    "Firmada": "Firmada por el contratista",
+    "Recibida": "Recibida",
+    "Anulada": "Anulada"
+  };
+  var OT_ABIERTAS = ["Borrador", "Emitida", "Firmada"];
+  var OT_RESULTADOS = ["Conforme", "Con observaciones", "No conforme"];
+  var OT_REQUISITOS = [
+    "Seguridad social y ARL al día (planilla PILA del mes) de cada persona que ingresa",
+    "Trabajo en alturas: certificado vigente, coordinador de alturas en el sitio y equipo certificado (Res. 4272 de 2021)",
+    "Permiso de trabajo diligenciado antes de empezar",
+    "Elementos de protección personal completos",
+    "Señalizar y aislar el área de trabajo",
+    "Bloqueo y etiquetado de equipos y circuitos antes de intervenirlos",
+    "Retirar escombros y dejar el área limpia al terminar",
+    "Trabajar en el horario acordado con la sede"
+  ];
+  var OT_CRITERIOS = [
+    "Trabajo terminado según el alcance acordado",
+    "Equipo o área funcionando, probado junto con la sede",
+    "Área limpia y sin escombros",
+    "Repuestos o piezas retiradas entregadas a la sede",
+    "Fotos de antes y después"
+  ];
+  var OT_NORMAS = "Ingresar solo con esta orden firmada y documento de identidad. Presentarse con el administrador de turno " +
+    "al llegar y al salir. No intervenir equipos ni áreas fuera del alcance sin autorización escrita de mantenimiento. " +
+    "Cualquier daño causado durante el trabajo corre por cuenta del contratista.";
+
+  state.ordenes = [];
+  state.ordCargadas = false;
+  state.ordFiltro = "abiertas";
+
+  var otEditando = null;   // orden que se edita (null = nueva)
+  var otOrigen = null;     // { solicitud_id, mantenimiento_id } de donde salió la nueva
+  var actaOrden = null;
+  var actaFirma = null;
+
+  function codigoOT(o) {
+    return "OT-" + o.anio + "-" + String(o.numero).padStart(4, "0");
+  }
+
+  function enlaceOT(o) {
+    return location.origin + location.pathname.replace(/[^/]*$/, "") + "orden.html?t=" + o.token;
+  }
+
+  function ordenDe(campo, id) {
+    if (!id) return null;
+    var lista = state.ordenes.filter(function (o) { return o[campo] === id && o.estado !== "Anulada"; });
+    return lista.length ? lista[0] : null;
+  }
+
+  function cargarOrdenes() {
+    if (!sb) return Promise.resolve();
+    return sb.from("ordenes_trabajo").select("*")
+      .order("anio", { ascending: false }).order("numero", { ascending: false })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        state.ordenes = res.data || [];
+        state.ordCargadas = true;
+        render();
+      }).catch(function () {
+        state.ordCargadas = true;
+        render();
+      });
+  }
+
+  /* Aviso cuando el contratista firma desde su enlace. */
+  function cambioOrden(p) {
+    var nueva = p && p.new;
+    if (nueva && nueva.id && nueva.estado === "Firmada") {
+      var antes = state.ordenes.filter(function (o) { return o.id === nueva.id; })[0];
+      if (antes && antes.estado === "Emitida") {
+        var quien = nueva.firma_nombre || nueva.contratista || "El contratista";
+        toast(quien + " firmó la orden " + codigoOT(nueva) + ".");
+        if (state.perfil === "coordinador") {
+          avisarSistema("Orden " + codigoOT(nueva) + " firmada", quien + " aceptó: " + (nueva.titulo || ""), "ot-" + nueva.id);
+        }
+      }
+    }
+    cargarOrdenes();
+  }
+
+  function ordenesVisibles() {
+    var lista = state.ordenes.filter(enPuntoElegido);
+    if (state.ordFiltro === "abiertas") lista = lista.filter(function (o) { return OT_ABIERTAS.indexOf(o.estado) !== -1; });
+    if (state.ordFiltro === "recibidas") lista = lista.filter(function (o) { return o.estado === "Recibida"; });
+    if (state.ordFiltro === "anuladas") lista = lista.filter(function (o) { return o.estado === "Anulada"; });
+    return lista;
+  }
+
+  function vistaOrdenes() {
+    var wrap = document.createElement("section");
+    wrap.className = "cat";
+
+    var head = document.createElement("div");
+    head.className = "solhead";
+    var h = document.createElement("h2");
+    h.textContent = "Órdenes de trabajo";
+    head.appendChild(h);
+    if (!soloLectura()) {
+      var nuevo = document.createElement("button");
+      nuevo.type = "button";
+      nuevo.className = "primary";
+      nuevo.textContent = "Nueva orden";
+      nuevo.addEventListener("click", function () { abrirOrden(null, null); });
+      head.appendChild(nuevo);
+    }
+    wrap.appendChild(head);
+
+    var guia = document.createElement("p");
+    guia.className = "solguia";
+    guia.textContent = "Cada trabajo acordado con un contratista lleva su orden numerada. Al emitirla, compartes el enlace; " +
+      "el contratista la lee y la firma con el dedo en su teléfono, y esa orden firmada es su autorización en la sede.";
+    wrap.appendChild(guia);
+
+    var box = document.createElement("div");
+    box.className = "viewtoggle solfiltros";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Qué órdenes ver");
+    [["abiertas", "Abiertas"], ["recibidas", "Recibidas"], ["anuladas", "Anuladas"], ["todas", "Todas"]].forEach(function (par) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = par[1];
+      b.setAttribute("aria-pressed", state.ordFiltro === par[0] ? "true" : "false");
+      b.addEventListener("click", function () { state.ordFiltro = par[0]; render(); });
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+
+    if (!state.ordCargadas) {
+      wrap.appendChild(panel("Cargando órdenes", ["Estamos trayendo las órdenes de trabajo."], []));
+      return wrap;
+    }
+    var lista = ordenesVisibles();
+    if (!lista.length) {
+      var vacio = document.createElement("p");
+      vacio.className = "cat-empty";
+      vacio.textContent = state.ordenes.length
+        ? "No hay órdenes con este filtro."
+        : "Todavía no hay órdenes. Créala desde aquí, o desde una solicitud o un mantenimiento con «Orden de trabajo».";
+      wrap.appendChild(vacio);
+      return wrap;
+    }
+    var grid = document.createElement("div");
+    grid.className = "cards";
+    lista.forEach(function (o) { grid.appendChild(tarjetaOrden(o)); });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function tarjetaOrden(o) {
+    var card = document.createElement("article");
+    card.className = "card";
+    card.id = "ot-" + o.id;
+
+    var top = document.createElement("div");
+    top.className = "card-top";
+    var etq = document.createElement("div");
+    etq.className = "titulo-etq";
+    etq.appendChild(badge(OT_ESTADO_TEXTO[o.estado] || o.estado, OT_ESTADO_CLASS[o.estado] || "neutral"));
+    etq.appendChild(badge(nombrePunto(o.punto), "pt-" + o.punto));
+    top.appendChild(etq);
+    var d = document.createElement("p");
+    d.className = "card-desc";
+    d.textContent = o.titulo;
+    top.appendChild(d);
+    card.appendChild(top);
+
+    var dl = document.createElement("dl");
+    dl.className = "dl";
+    pareja(dl, "Orden", codigoOT(o), true);
+    pareja(dl, "Contratista", o.contratista || "—", true);
+    pareja(dl, "Valor", o.valor === null || o.valor === undefined ? "—" : cop(o.valor));
+    if (o.fecha_inicio || o.fecha_fin) {
+      pareja(dl, "Plazo", (o.fecha_inicio ? fecha(o.fecha_inicio) : "—") + " a " + (o.fecha_fin ? fecha(o.fecha_fin) : "—"));
+    }
+    if (o.firmada_en) pareja(dl, "Firmó", (o.firma_nombre || "") + " · " + fechaHora(o.firmada_en), true);
+    if (o.estado === "Recibida") {
+      pareja(dl, "Ejecutada", fecha(o.fecha_ejecucion));
+      pareja(dl, "Resultado", o.resultado || "—", true);
+    }
+    if (o.estado === "Anulada" && o.anulada_motivo) pareja(dl, "Motivo", o.anulada_motivo, true);
+    card.appendChild(dl);
+
+    var fotos = [].concat(
+      (Array.isArray(o.fotos_antes) ? o.fotos_antes : []).map(function (f, i) { return { f: f, t: "Antes " + (i + 1) }; }),
+      (Array.isArray(o.fotos_despues) ? o.fotos_despues : []).map(function (f, i) { return { f: f, t: "Después " + (i + 1) }; })
+    );
+    if (fotos.length) {
+      var fb = document.createElement("div");
+      fb.className = "soportes";
+      fotos.forEach(function (x) {
+        var a = document.createElement("button");
+        a.type = "button";
+        a.className = "sop ok";
+        a.textContent = x.t;
+        a.addEventListener("click", function () { verSoporte(x.f); });
+        fb.appendChild(a);
+      });
+      card.appendChild(fb);
+    }
+
+    var acts = document.createElement("div");
+    acts.className = "card-actions";
+    var menu = [];
+    var ver = function () { window.open(enlaceOT(o), "_blank", "noopener"); };
+    if (!soloLectura()) {
+      if (o.estado === "Borrador") {
+        acts.appendChild(botonChico("Editar", "", function () { abrirOrden(o, null); }));
+        acts.appendChild(botonChico("Emitir y compartir", "primary", function () { emitirOrden(o); }));
+      } else if (o.estado === "Emitida") {
+        acts.appendChild(botonChico("Compartir enlace", "primary", function () { compartirOrden(o); }));
+        menu.push({ texto: "Editar", fn: function () { abrirOrden(o, null); } });
+        menu.push({ texto: "Ver como contratista", fn: ver });
+      } else if (o.estado === "Firmada") {
+        acts.appendChild(botonChico("Acta de recibido", "primary", function () { abrirActa(o); }));
+        acts.appendChild(botonChico("Compartir enlace", "", function () { compartirOrden(o); }));
+        menu.push({ texto: "Ver orden firmada", fn: ver });
+      } else if (o.estado === "Recibida") {
+        acts.appendChild(botonChico("Ver acta", "", ver));
+        acts.appendChild(botonChico("Compartir enlace", "", function () { compartirOrden(o); }));
+      }
+      if (o.estado !== "Anulada" && o.estado !== "Recibida") {
+        menu.push({ texto: "Anular", peligro: true, fn: function () { anularOrden(o); } });
+      }
+      if (!o.firmada_en) {
+        menu.push({ texto: "Eliminar", peligro: true, fn: function () { eliminarOrden(o); } });
+      }
+    } else if (o.estado !== "Borrador" && o.estado !== "Anulada") {
+      acts.appendChild(botonChico(o.estado === "Recibida" ? "Ver acta" : "Ver orden", "", ver));
+    }
+    if (o.mantenimiento_id) {
+      acts.appendChild(botonChico("Ver mantenimiento", "", function () { verMantenimiento(o.mantenimiento_id); }));
+    }
+    if (menu.length) acts.appendChild(botonAcciones(menu, "Más acciones de la orden"));
+    if (acts.children.length) card.appendChild(acts);
+    return card;
+  }
+
+  /* Lleva a la sección de órdenes y muestra la tarjeta. */
+  function irAOrden(o) {
+    state.ordFiltro = "todas";
+    if (state.punto !== "todos" && state.punto !== o.punto) { state.punto = "todos"; el.selPunto.value = "todos"; }
+    irASeccion("ordenes");
+    setTimeout(function () {
+      var c = document.getElementById("ot-" + o.id);
+      if (c) c.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 60);
+  }
+
+  /* Botón para las tarjetas de solicitudes y mantenimientos: crea la orden o abre la que ya tiene. */
+  function accionOrden(campo, id, crear) {
+    var o = ordenDe(campo, id);
+    if (o) return { texto: "Ver orden " + codigoOT(o), fn: function () { irAOrden(o); } };
+    if (soloLectura()) return null;
+    return { texto: "Orden de trabajo", fn: crear };
+  }
+
+  function ordenDesdeSolicitud(s) {
+    var det = state.solDetalle[s.id] || {};
+    return {
+      solicitud_id: s.id,
+      mantenimiento_id: s.mantenimiento_id || null,
+      punto: s.punto,
+      categoria: s.categoria || "",
+      titulo: tituloSol(s),
+      alcance: s.titulo && s.descripcion ? "Reporte de la sede: " + s.descripcion : "",
+      activo_id: det.activo_id || "",
+      contratista: det.responsable || "",
+      valor: det.costo_estimado === undefined ? null : det.costo_estimado,
+      fecha_inicio: s.fecha_programada || ""
+    };
+  }
+
+  function ordenDesdeMantenimiento(r) {
+    return {
+      mantenimiento_id: r.id,
+      punto: r.punto,
+      categoria: r.categoria || "",
+      titulo: r.descripcion || "",
+      activo_id: r.activoId || "",
+      contratista: r.responsable || "",
+      valor: r.costoEstimado,
+      fecha_inicio: r.fechaProgramada || ""
+    };
+  }
+
+  /* ---------- editor de la orden ---------- */
+
+  var otf = {
+    overlay: document.getElementById("otOverlay"),
+    form: document.getElementById("otForm"),
+    titulo: document.getElementById("otTitulo"),
+    guia: document.getElementById("otGuia"),
+    punto: document.getElementById("otPunto"),
+    categoria: document.getElementById("otCategoria"),
+    activo: document.getElementById("otActivo"),
+    area: document.getElementById("otArea"),
+    trabajo: document.getElementById("otTituloTrabajo"),
+    alcance: document.getElementById("otAlcance"),
+    materiales: document.getElementById("otMateriales"),
+    contratista: document.getElementById("otContratista"),
+    doc: document.getElementById("otContratistaDoc"),
+    tel: document.getElementById("otContratistaTel"),
+    correo: document.getElementById("otContratistaCorreo"),
+    valor: document.getElementById("otValor"),
+    formaPago: document.getElementById("otFormaPago"),
+    inicio: document.getElementById("otInicio"),
+    fin: document.getElementById("otFin"),
+    horario: document.getElementById("otHorario"),
+    autoriza: document.getElementById("otAutoriza"),
+    requisitos: document.getElementById("otRequisitos"),
+    otros: document.getElementById("otRequisitosOtros"),
+    normas: document.getElementById("otNormas"),
+    garantia: document.getElementById("otGarantia"),
+    criterios: document.getElementById("otCriterios"),
+    error: document.getElementById("otError"),
+    borrador: document.getElementById("otBorrador"),
+    emitir: document.getElementById("otEmitir")
+  };
+
+  fillSelect(otf.punto, PUNTOS.map(function (p) { return { value: p.id, label: p.nombre }; }), "Elige la sede");
+  fillSelect(otf.categoria, CATEGORIAS.map(function (c) { return { value: c.id, label: c.corto }; }), "Sin categoría");
+  OT_REQUISITOS.forEach(function (t, i) {
+    var l = document.createElement("label");
+    var c = document.createElement("input");
+    c.type = "checkbox";
+    c.value = t;
+    c.id = "otReq" + i;
+    l.appendChild(c);
+    l.appendChild(document.createTextNode(t));
+    otf.requisitos.appendChild(l);
+  });
+  otf.punto.addEventListener("change", function () { llenarActivos(otf.activo, otf.punto.value, ""); });
+
+  function lineasOT(txt) {
+    return String(txt || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  /* o: orden existente; base: datos para una nueva (desde una solicitud o un mantenimiento). */
+  function abrirOrden(o, base) {
+    otEditando = o;
+    var d = o || base || {};
+    otOrigen = o ? null : { solicitud_id: d.solicitud_id || null, mantenimiento_id: d.mantenimiento_id || null };
+    otf.titulo.textContent = o ? "Editar " + codigoOT(o) : "Nueva orden de trabajo";
+    otf.guia.textContent = o && o.estado === "Emitida"
+      ? "Esta orden ya se emitió. Si ya enviaste el enlace, avísale al contratista del cambio antes de que firme."
+      : "La orden se numera sola al guardarla. El contratista la recibe por un enlace, la lee y la firma con el dedo.";
+    otf.punto.value = d.punto || (state.punto !== "todos" ? state.punto : "");
+    otf.categoria.value = d.categoria || "";
+    llenarActivos(otf.activo, otf.punto.value, d.activo_id || "");
+    otf.area.value = d.area || "";
+    otf.trabajo.value = String(d.titulo || "").slice(0, 160);
+    otf.alcance.value = d.alcance || "";
+    otf.materiales.value = d.materiales || "";
+    otf.contratista.value = d.contratista || "";
+    otf.doc.value = d.contratista_doc || "";
+    otf.tel.value = d.contratista_tel || "";
+    otf.correo.value = d.contratista_correo || "";
+    otf.valor.value = d.valor === null || d.valor === undefined ? "" : String(d.valor);
+    otf.formaPago.value = d.forma_pago || "";
+    otf.inicio.value = d.fecha_inicio || "";
+    otf.fin.value = d.fecha_fin || "";
+    otf.horario.value = d.horario || "";
+    otf.autoriza.value = d.autoriza || "";
+    var req = o ? (Array.isArray(o.requisitos) ? o.requisitos : []) : OT_REQUISITOS.filter(function (t, i) { return i !== 1 && i !== 5; });
+    Array.prototype.forEach.call(otf.requisitos.querySelectorAll("input"), function (c) {
+      c.checked = req.indexOf(c.value) !== -1;
+    });
+    otf.otros.value = req.filter(function (t) { return OT_REQUISITOS.indexOf(t) === -1; }).join("\n");
+    otf.normas.value = o ? (o.normas || "") : OT_NORMAS;
+    otf.garantia.value = d.garantia || "";
+    otf.criterios.value = o
+      ? (Array.isArray(o.criterios) ? o.criterios : []).map(function (c) { return c.texto; }).join("\n")
+      : OT_CRITERIOS.join("\n");
+    otf.error.hidden = true;
+    otf.borrador.hidden = !!(o && o.estado !== "Borrador");
+    otf.emitir.textContent = o && o.estado !== "Borrador" ? "Guardar cambios" : "Emitir orden";
+    otf.borrador.disabled = false;
+    otf.emitir.disabled = false;
+    otf.overlay.hidden = false;
+    setTimeout(function () { (otf.punto.value ? otf.trabajo : otf.punto).focus(); }, 30);
+  }
+
+  function cerrarOrden() {
+    otf.overlay.hidden = true;
+    otEditando = null;
+    otOrigen = null;
+  }
+
+  function filaOrden() {
+    var req = [];
+    Array.prototype.forEach.call(otf.requisitos.querySelectorAll("input"), function (c) { if (c.checked) req.push(c.value); });
+    req = req.concat(lineasOT(otf.otros.value));
+    var valor = otf.valor.value === "" ? null : Number(otf.valor.value);
+    return {
+      punto: otf.punto.value || null,
+      categoria: otf.categoria.value || null,
+      activo_id: otf.activo.value || null,
+      area: otf.area.value.trim() || null,
+      titulo: otf.trabajo.value.trim(),
+      alcance: otf.alcance.value.trim() || null,
+      materiales: otf.materiales.value.trim() || null,
+      contratista: otf.contratista.value.trim() || null,
+      contratista_doc: otf.doc.value.trim() || null,
+      contratista_tel: otf.tel.value.trim() || null,
+      contratista_correo: otf.correo.value.trim() || null,
+      valor: isNaN(valor) ? null : valor,
+      forma_pago: otf.formaPago.value.trim() || null,
+      fecha_inicio: otf.inicio.value || null,
+      fecha_fin: otf.fin.value || null,
+      horario: otf.horario.value.trim() || null,
+      autoriza: otf.autoriza.value.trim() || null,
+      requisitos: req,
+      normas: otf.normas.value.trim() || null,
+      garantia: otf.garantia.value.trim() || null,
+      criterios: lineasOT(otf.criterios.value).map(function (t) { return { texto: t }; })
+    };
+  }
+
+  function faltaParaEmitir(f) {
+    var falta = [];
+    if (!f.punto) falta.push("la sede");
+    if (!f.titulo) falta.push("el trabajo");
+    if (!f.alcance) falta.push("el alcance");
+    if (!f.contratista) falta.push("el contratista");
+    if (f.valor === null) falta.push("el valor acordado");
+    if (!f.criterios.length) falta.push("al menos un punto para recibir");
+    return falta;
+  }
+
+  function guardarOrden(emitir) {
+    if (!sb) return sinBase();
+    var f = filaOrden();
+    var falta = emitir ? faltaParaEmitir(f) : (!f.punto || !f.titulo ? ["la sede y el trabajo"] : []);
+    if (f.fecha_inicio && f.fecha_fin && f.fecha_fin < f.fecha_inicio) falta.push("una fecha de entrega posterior al inicio");
+    if (f.valor !== null && f.valor < 0) falta.push("un valor válido");
+    if (falta.length) {
+      otf.error.textContent = "Falta " + falta.join(", ") + ".";
+      otf.error.hidden = false;
+      return;
+    }
+    otf.error.hidden = true;
+    otf.borrador.disabled = true;
+    otf.emitir.disabled = true;
+
+    var o = otEditando;
+    var pedido;
+    if (o) {
+      if (emitir && o.estado === "Borrador") { f.estado = "Emitida"; f.emitida_en = new Date().toISOString(); }
+      pedido = sb.from("ordenes_trabajo").update(f).eq("id", o.id).select().single();
+    } else {
+      f.estado = emitir ? "Emitida" : "Borrador";
+      f.solicitud_id = otOrigen && otOrigen.solicitud_id;
+      f.mantenimiento_id = otOrigen && otOrigen.mantenimiento_id;
+      pedido = sb.from("ordenes_trabajo").insert(f).select().single();
+    }
+    pedido.then(function (res) {
+      if (res.error) throw res.error;
+      var guardada = res.data;
+      cerrarOrden();
+      toast(o ? "Orden " + codigoOT(guardada) + " guardada." : "Orden " + codigoOT(guardada) + " creada.");
+      return cargarOrdenes().then(function () {
+        if (emitir && (!o || o.estado === "Borrador")) compartirOrden(guardada, true);
+      });
+    }).catch(function (e) {
+      otf.borrador.disabled = false;
+      otf.emitir.disabled = false;
+      var t = e && e.message ? String(e.message) : "";
+      otf.error.textContent = /Anúlala|firma|contratista|orden/i.test(t) && t.length < 200
+        ? t : "No se pudo guardar la orden. Revisa la conexión y que hayas entrado como coordinador.";
+      otf.error.hidden = false;
+    });
+  }
+
+  otf.form.addEventListener("submit", function (ev) { ev.preventDefault(); guardarOrden(true); });
+  otf.borrador.addEventListener("click", function () { guardarOrden(false); });
+  document.getElementById("otCancelar").addEventListener("click", cerrarOrden);
+
+  function emitirOrden(o) {
+    var falta = faltaParaEmitir({
+      punto: o.punto, titulo: o.titulo, alcance: o.alcance, contratista: o.contratista, valor: o.valor,
+      criterios: Array.isArray(o.criterios) ? o.criterios : []
+    });
+    if (falta.length) {
+      toast("Para emitirla falta " + falta.join(", ") + ".");
+      abrirOrden(o, null);
+      return;
+    }
+    sb.from("ordenes_trabajo").update({ estado: "Emitida", emitida_en: new Date().toISOString() })
+      .eq("id", o.id).select().single().then(function (res) {
+        if (res.error) throw res.error;
+        return cargarOrdenes().then(function () { compartirOrden(res.data, true); });
+      }).catch(fallo);
+  }
+
+  /* ---------- compartir, anular y eliminar ---------- */
+
+  var ordDlg = {
+    overlay: document.getElementById("ordDialog"),
+    titulo: document.getElementById("ordDialogTitulo"),
+    cuerpo: document.getElementById("ordDialogCuerpo"),
+    acciones: document.getElementById("ordDialogAcciones")
+  };
+
+  function abrirDialogo(titulo, nodos, botones) {
+    ordDlg.titulo.textContent = titulo;
+    ordDlg.cuerpo.textContent = "";
+    nodos.forEach(function (n) { ordDlg.cuerpo.appendChild(n); });
+    ordDlg.acciones.textContent = "";
+    botones.forEach(function (b) {
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = b.cls || "";
+      x.textContent = b.texto;
+      x.addEventListener("click", b.fn);
+      ordDlg.acciones.appendChild(x);
+    });
+    ordDlg.overlay.hidden = false;
+  }
+  function cerrarDialogo() { ordDlg.overlay.hidden = true; }
+  ordDlg.overlay.addEventListener("click", function (ev) { if (ev.target === ordDlg.overlay) cerrarDialogo(); });
+
+  function parrafo(t) {
+    var p = document.createElement("p");
+    p.textContent = t;
+    return p;
+  }
+
+  /* Número para WhatsApp: los celulares de Colombia tienen 10 dígitos y empiezan por 3. */
+  function telWhatsApp(tel) {
+    var d = String(tel || "").replace(/\D/g, "");
+    if (d.length === 10 && d.charAt(0) === "3") return "57" + d;
+    if (d.length === 12 && d.indexOf("573") === 0) return d;
+    return "";
+  }
+
+  function copiar(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(texto);
+    return new Promise(function (ok, mal) {
+      var t = document.createElement("textarea");
+      t.value = texto;
+      document.body.appendChild(t);
+      t.select();
+      try { document.execCommand("copy") ? ok() : mal(); } catch (e) { mal(e); } finally { t.remove(); }
+    });
+  }
+
+  /* El envío lo hace quien usa la app: aquí solo se prepara el enlace y el mensaje. */
+  function compartirOrden(o, recienEmitida) {
+    var url = enlaceOT(o);
+    var msg = "Hola" + (o.contratista ? " " + o.contratista : "") + ", te comparto la orden de trabajo " + codigoOT(o) +
+      " de Buffalo Ribs Company (" + nombrePunto(o.punto) + "): " + o.titulo + ". " +
+      (o.estado === "Emitida" ? "Por favor léela y fírmala en este enlace antes de empezar: " : "Aquí la puedes ver: ") + url;
+
+    var nodos = [];
+    nodos.push(parrafo(recienEmitida
+      ? "La orden quedó emitida. Envíale este enlace al contratista: la abre sin cuenta, la lee y la firma con el dedo."
+      : "Con este enlace el contratista ve la orden" + (o.estado === "Emitida" ? " y la firma." : ".")));
+    var inp = document.createElement("input");
+    inp.className = "otenlace";
+    inp.readOnly = true;
+    inp.value = url;
+    inp.setAttribute("aria-label", "Enlace de la orden");
+    inp.addEventListener("focus", function () { inp.select(); });
+    nodos.push(inp);
+    nodos.push(parrafo("Quien tenga el enlace puede ver esta orden, así que compártelo solo con el contratista."));
+
+    var botones = [{ texto: "Cerrar", fn: cerrarDialogo }];
+    botones.push({ texto: "Copiar mensaje", fn: function () {
+      copiar(msg).then(function () { toast("Mensaje con el enlace copiado."); }, function () { inp.focus(); toast("Copia el enlace a mano."); });
+    } });
+    var tel = telWhatsApp(o.contratista_tel);
+    botones.push({ texto: tel ? "Enviar por WhatsApp" : "Abrir WhatsApp", cls: "primary", fn: function () {
+      window.open("https://wa.me/" + tel + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    } });
+    if (navigator.share) {
+      botones.splice(2, 0, { texto: "Compartir…", fn: function () {
+        navigator.share({ title: "Orden de trabajo " + codigoOT(o), text: msg }).catch(function () { /* cancelado */ });
+      } });
+    }
+    abrirDialogo("Compartir " + codigoOT(o), nodos, botones);
+  }
+
+  function anularOrden(o) {
+    var lbl = document.createElement("label");
+    lbl.className = "f";
+    var t = document.createElement("span");
+    t.className = "hint";
+    t.textContent = "Motivo (lo ve el contratista solo como «orden anulada»)";
+    var txt = document.createElement("textarea");
+    txt.maxLength = 500;
+    txt.rows = 3;
+    lbl.appendChild(t);
+    lbl.appendChild(txt);
+    var nodos = [
+      parrafo("El enlace dejará de autorizar el trabajo: el contratista verá que la orden está anulada." +
+        (o.firmada_en ? " Como ya está firmada, para cambiar condiciones se genera una orden nueva." : "")),
+      lbl
+    ];
+    abrirDialogo("Anular " + codigoOT(o), nodos, [
+      { texto: "Cancelar", fn: cerrarDialogo },
+      { texto: "Anular orden", cls: "danger", fn: function () {
+        var motivo = txt.value.trim();
+        if (!motivo) { txt.focus(); toast("Escribe el motivo."); return; }
+        cerrarDialogo();
+        sb.from("ordenes_trabajo").update({ estado: "Anulada", anulada_motivo: motivo }).eq("id", o.id)
+          .then(function (res) {
+            if (res.error) throw res.error;
+            toast("Orden " + codigoOT(o) + " anulada.");
+            return cargarOrdenes();
+          }).catch(fallo);
+      } }
+    ]);
+    setTimeout(function () { txt.focus(); }, 30);
+  }
+
+  function eliminarOrden(o) {
+    confirmar({
+      titulo: "Eliminar " + codigoOT(o),
+      cita: o.titulo,
+      textos: ["La orden se borra y su enlace deja de funcionar. Su número no se vuelve a usar."],
+      boton: "Eliminar",
+      accion: function () {
+        sb.from("ordenes_trabajo").delete().eq("id", o.id).select("id").then(function (res) {
+          if (res.error) throw res.error;
+          if (!res.data || !res.data.length) { toast("No se eliminó: una orden firmada solo se puede anular."); return; }
+          toast("Orden eliminada.");
+          return cargarOrdenes();
+        }).catch(fallo);
+      }
+    });
+  }
+
+  /* ---------- firma con el dedo ---------- */
+
+  function lienzoFirma(canvas, alCambiar) {
+    var ctx = canvas.getContext("2d");
+    var trazos = [];
+    var actual = null;
+
+    function medida() { return canvas.getBoundingClientRect(); }
+    function dibujar(c, w, h, k) {
+      c.clearRect(0, 0, w * k, h * k);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.strokeStyle = "#07152D";
+      c.lineWidth = 2.4 * k;
+      trazos.forEach(function (t) {
+        c.beginPath();
+        t.forEach(function (p, i) { if (i === 0) c.moveTo(p.x * k, p.y * k); else c.lineTo(p.x * k, p.y * k); });
+        if (t.length === 1) c.lineTo(t[0].x * k + 0.1, t[0].y * k + 0.1);
+        c.stroke();
+      });
+    }
+    function repintar() { var r = medida(); dibujar(ctx, r.width, r.height, 1); }
+    function ajustar() {
+      var r = medida();
+      var dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      repintar();
+    }
+    function punto(ev) { var r = medida(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+    canvas.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      canvas.setPointerCapture(ev.pointerId);
+      actual = [punto(ev)];
+      trazos.push(actual);
+      repintar();
+      alCambiar(true);
+    });
+    canvas.addEventListener("pointermove", function (ev) {
+      if (!actual) return;
+      ev.preventDefault();
+      var lista = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
+      if (!lista.length) lista = [ev];
+      lista.forEach(function (e) { actual.push(punto(e)); });
+      repintar();
+    });
+    canvas.addEventListener("pointerup", function () { actual = null; });
+    canvas.addEventListener("pointercancel", function () { actual = null; });
+    return {
+      ajustar: ajustar,
+      limpiar: function () { trazos = []; repintar(); alCambiar(false); },
+      hayTrazo: function () { var n = 0; trazos.forEach(function (t) { n += t.length; }); return n >= 8; },
+      imagen: function () {
+        var r = medida();
+        var k = 600 / Math.max(1, r.width);
+        var out = document.createElement("canvas");
+        out.width = 600;
+        out.height = Math.round(r.height * k);
+        dibujar(out.getContext("2d"), r.width, r.height, k);
+        return out.toDataURL("image/png");
+      }
+    };
+  }
+
+  /* ---------- acta de recibido a conformidad ---------- */
+
+  var acf = {
+    overlay: document.getElementById("actaOverlay"),
+    form: document.getElementById("actaForm"),
+    titulo: document.getElementById("actaTitulo"),
+    resumen: document.getElementById("actaResumen"),
+    criterios: document.getElementById("actaCriterios"),
+    fecha: document.getElementById("actaFecha"),
+    resultado: document.getElementById("actaResultado"),
+    antes: document.getElementById("actaFotosAntes"),
+    despues: document.getElementById("actaFotosDespues"),
+    obs: document.getElementById("actaObs"),
+    recibe: document.getElementById("actaRecibe"),
+    cargo: document.getElementById("actaCargo"),
+    guia: document.getElementById("actaFirmaGuia"),
+    error: document.getElementById("actaError"),
+    guardar: document.getElementById("actaGuardar")
+  };
+  fillSelect(acf.resultado, OT_RESULTADOS.map(function (t) { return { value: t, label: t }; }), "Elige el resultado");
+  actaFirma = lienzoFirma(document.getElementById("actaFirma"), function (hay) { acf.guia.hidden = hay; });
+  document.getElementById("actaFirmaBorrar").addEventListener("click", function () { actaFirma.limpiar(); });
+  document.getElementById("actaCancelar").addEventListener("click", cerrarActa);
+
+  function abrirActa(o) {
+    actaOrden = o;
+    acf.titulo.textContent = "Acta de recibido · " + codigoOT(o);
+    acf.resumen.textContent = o.titulo + " · " + nombrePunto(o.punto) + (o.contratista ? " · " + o.contratista : "");
+    acf.criterios.textContent = "";
+    (Array.isArray(o.criterios) ? o.criterios : []).forEach(function (c, i) {
+      var fila = document.createElement("div");
+      fila.className = "critfila";
+      var p = document.createElement("p");
+      p.className = "crittexto";
+      p.textContent = (i + 1) + ". " + c.texto;
+      fila.appendChild(p);
+      var op = document.createElement("div");
+      op.className = "critop";
+      [["si", "Cumple"], ["no", "No cumple"]].forEach(function (par) {
+        var l = document.createElement("label");
+        var r = document.createElement("input");
+        r.type = "radio";
+        r.name = "crit" + i;
+        r.value = par[0];
+        if (c.cumple === true && par[0] === "si") r.checked = true;
+        if (c.cumple === false && par[0] === "no") r.checked = true;
+        l.appendChild(r);
+        l.appendChild(document.createTextNode(par[1]));
+        op.appendChild(l);
+      });
+      fila.appendChild(op);
+      var nota = document.createElement("input");
+      nota.maxLength = 300;
+      nota.placeholder = "Nota (opcional)";
+      nota.value = c.nota || "";
+      nota.className = "critnota";
+      fila.appendChild(nota);
+      acf.criterios.appendChild(fila);
+    });
+    acf.fecha.value = o.fecha_ejecucion || hoyIso();
+    acf.fecha.max = hoyIso();
+    acf.resultado.value = o.resultado || "";
+    acf.antes.value = "";
+    acf.despues.value = "";
+    acf.obs.value = o.obs_recibo || "";
+    acf.recibe.value = o.recibe_nombre || "";
+    acf.cargo.value = o.recibe_cargo || "";
+    acf.error.hidden = true;
+    acf.guardar.disabled = false;
+    acf.overlay.hidden = false;
+    actaFirma.ajustar();
+    actaFirma.limpiar();
+  }
+
+  function cerrarActa() {
+    acf.overlay.hidden = true;
+    actaOrden = null;
+  }
+
+  function subirFotosOrden(o, input, tipo) {
+    var archivos = Array.prototype.slice.call(input.files || [], 0, 4);
+    return Promise.all(archivos.map(function (archivo, i) {
+      return reducirFoto(archivo).then(function (blob) {
+        var t = blob.type || archivo.type || "";
+        if (["image/jpeg", "image/png", "image/webp"].indexOf(t) === -1) throw { message: "Las fotos deben ser JPG, PNG o WEBP." };
+        if (blob.size > 10 * 1024 * 1024) throw { message: "Una foto pesa más de 10 MB." };
+        var ext = t === "image/png" ? ".png" : (t === "image/webp" ? ".webp" : ".jpg");
+        var nombre = tipo + "-" + (i + 1) + ext;
+        var ruta = o.id + "/" + Date.now() + "-" + nombre;
+        return sb.storage.from("ordenes").upload(ruta, blob, { contentType: t, upsert: false }).then(function (res) {
+          if (res.error) throw res.error;
+          return { archivo: ruta, nombre: codigoOT(o) + " " + nombre, tipo: t, bucket: "ordenes" };
+        });
+      });
+    }));
+  }
+
+  acf.form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var o = actaOrden;
+    if (!o || !sb) return;
+    var crit = (Array.isArray(o.criterios) ? o.criterios : []).map(function (c, i) {
+      var marcado = acf.criterios.querySelector('input[name="crit' + i + '"]:checked');
+      var nota = acf.criterios.querySelectorAll(".critnota")[i];
+      return { texto: c.texto, cumple: marcado ? marcado.value === "si" : null, nota: nota && nota.value.trim() ? nota.value.trim() : null };
+    });
+    var falta = [];
+    if (crit.some(function (c) { return c.cumple === null; })) falta.push("marcar cada punto");
+    if (!acf.fecha.value) falta.push("la fecha real de ejecución");
+    if (!acf.resultado.value) falta.push("el resultado");
+    if (acf.recibe.value.trim().length < 3) falta.push("el nombre de quien recibe");
+    if (falta.length) {
+      acf.error.textContent = "Falta " + falta.join(", ") + ".";
+      acf.error.hidden = false;
+      return;
+    }
+    acf.error.hidden = true;
+    acf.guardar.disabled = true;
+    acf.guardar.textContent = "Guardando…";
+
+    var antes = Array.isArray(o.fotos_antes) ? o.fotos_antes : [];
+    var despues = Array.isArray(o.fotos_despues) ? o.fotos_despues : [];
+    var resultado = acf.resultado.value;
+    var fechaEj = acf.fecha.value;
+    Promise.all([subirFotosOrden(o, acf.antes, "antes"), subirFotosOrden(o, acf.despues, "despues")]).then(function (fotos) {
+      return sb.from("ordenes_trabajo").update({
+        estado: "Recibida",
+        criterios: crit,
+        fecha_ejecucion: fechaEj,
+        resultado: resultado,
+        obs_recibo: acf.obs.value.trim() || null,
+        recibe_nombre: acf.recibe.value.trim(),
+        recibe_cargo: acf.cargo.value.trim() || null,
+        firma_recibe: actaFirma.hayTrazo() ? actaFirma.imagen() : null,
+        fotos_antes: antes.concat(fotos[0]),
+        fotos_despues: despues.concat(fotos[1])
+      }).eq("id", o.id).select("id");
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length) throw { message: "No se guardó el acta: revisa que hayas entrado como coordinador." };
+      return cerrarTrabajo(o, resultado, fechaEj);
+    }).then(function (aviso) {
+      acf.guardar.textContent = "Guardar acta";
+      cerrarActa();
+      toast(aviso);
+      cargarOrdenes();
+    }).catch(function (e) {
+      acf.guardar.disabled = false;
+      acf.guardar.textContent = "Guardar acta";
+      acf.error.textContent = e && e.message && String(e.message).length < 200 ? e.message : "No se pudo guardar el acta. Revisa la conexión.";
+      acf.error.hidden = false;
+    });
+  });
+
+  /* Si el trabajo se recibió (conforme o con observaciones), cierra el mantenimiento con la fecha real
+     —el plan preventivo cuenta el siguiente desde esa fecha— o resuelve la solicitud. */
+  function cerrarTrabajo(o, resultado, fechaEj) {
+    var codigo = codigoOT(o);
+    if (resultado === "No conforme") {
+      return Promise.resolve("Acta de " + codigo + " guardada como no conforme. El trabajo sigue abierto.");
+    }
+    if (o.mantenimiento_id) {
+      var m = state.registros.filter(function (r) { return r.id === o.mantenimiento_id; })[0];
+      if (m && m.estado === "Completado") return Promise.resolve("Acta de " + codigo + " guardada.");
+      return sb.from("mantenimientos").update({ estado: "Completado", fecha_realizada: fechaEj })
+        .eq("id", o.mantenimiento_id).then(function (res) {
+          if (res.error) return "Acta de " + codigo + " guardada, pero el mantenimiento no se pudo completar. Hazlo desde su tarjeta.";
+          cargarDatos();
+          return "Acta de " + codigo + " guardada y mantenimiento completado con fecha " + fecha(fechaEj) + ".";
+        });
+    }
+    if (o.solicitud_id) {
+      var s = state.solicitudes.filter(function (x) { return x.id === o.solicitud_id; })[0];
+      if (!s || SOL_ABIERTAS.indexOf(s.estado) === -1) return Promise.resolve("Acta de " + codigo + " guardada.");
+      return sb.from("solicitudes").update({ estado: "Resuelta" }).eq("id", o.solicitud_id).then(function (res) {
+        if (res.error) return "Acta de " + codigo + " guardada, pero la solicitud no se pudo marcar resuelta.";
+        return "Acta de " + codigo + " guardada y solicitud resuelta.";
+      });
+    }
+    return Promise.resolve("Acta de " + codigo + " guardada.");
+  }
+
+  /* Para el botón "atrás" y la tecla Escape. */
+  function cerrarCapaOrden() {
+    if (!ordDlg.overlay.hidden) { cerrarDialogo(); return true; }
+    if (!acf.overlay.hidden) { cerrarActa(); return true; }
+    if (!otf.overlay.hidden) { cerrarOrden(); return true; }
+    return false;
+  }
+
+  document.getElementById("masOrd").addEventListener("click", function () { abrirMas(false); irASeccion("ordenes"); });
+  document.getElementById("btnOrdenes").addEventListener("click", function () { abrirMenu(false); irASeccion("ordenes"); });
+
   /* Cambios de otras personas, en vivo. */
   function escucharCambios() {
     if (!sb || canal) return;
@@ -10569,6 +11603,7 @@ body.estado-en-menu .estadobar { display: none; }
       .on("postgres_changes", { event: "*", schema: "public", table: "planes" }, cargarPlanes)
       .on("postgres_changes", { event: "*", schema: "public", table: "comentarios" }, cargarComentarios)
       .on("postgres_changes", { event: "*", schema: "public", table: "estado_coordinador" }, cargarEstado)
+      .on("postgres_changes", { event: "*", schema: "public", table: "ordenes_trabajo" }, cambioOrden)
       .subscribe();
   }
 
