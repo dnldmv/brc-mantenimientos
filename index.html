@@ -1701,7 +1701,46 @@ body.en-planes .periodoactivo,
 body.en-ordenes .metrics,
 body.en-ordenes .controls,
 body.en-ordenes .filtrowrap,
-body.en-ordenes .periodoactivo { display: none !important; }
+body.en-ordenes .periodoactivo,
+body.en-cuentas .metrics,
+body.en-cuentas .controls,
+body.en-cuentas .filtrowrap,
+body.en-cuentas .periodoactivo { display: none !important; }
+
+/* ---------- Cuentas de cobro ---------- */
+.ccdocwrap { width: 100%; max-width: 760px; }
+.ccdocbarra { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
+.ccpapel {
+  background: #fff; color: #111; border-radius: 6px; padding: 48px 52px; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6);
+  font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.5; position: relative;
+}
+.ccpapel p { margin: 0; }
+.ccpapel h1 { font-family: inherit; font-size: 1.45rem; letter-spacing: .08em; text-align: center; margin: 0; color: #111; }
+.ccpapel .ccnum { text-align: center; font-weight: 700; margin-bottom: 28px; }
+.ccpapel .cclugar { margin-bottom: 26px; }
+.ccpapel .ccbloque { margin-bottom: 22px; }
+.ccpapel .ccfuerte { font-weight: 700; }
+.ccpapel .cclabel { font-weight: 700; letter-spacing: .04em; margin: 4px 0 6px; }
+.ccpapel .ccsuma { margin-bottom: 22px; }
+.ccpapel .cctexto { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 18px; }
+.ccpapel .ccref { color: #444; font-size: .9em; margin: -10px 0 18px; }
+.ccpapel .ccdecl { font-size: .9em; margin: 4px 0 18px; }
+.ccpapel .ccatte { margin: 26px 0 0; }
+.ccpapel .ccfirma { width: 300px; max-width: 100%; margin-top: 8px; }
+.ccpapel .ccfirmaesp { height: 90px; }
+.ccpapel .ccfirmalinea { border-top: 1px solid #111; margin-bottom: 6px; }
+.ccpapel .ccnota { color: #555; font-size: .85em; }
+.ccpapel .ccanulada { position: absolute; top: 18px; right: 22px; color: #b3261e; border: 2px solid #b3261e; padding: 2px 10px; font-weight: 700; letter-spacing: .1em; }
+@media (max-width: 560px) { .ccpapel { padding: 28px 22px; font-size: 14px; } }
+@media print {
+  @page { size: letter; margin: 2.2cm 2.4cm; }
+  body.cc-doc-abierto > *:not(#ccDocOverlay) { display: none !important; }
+  body.cc-doc-abierto { background: #fff !important; padding: 0 !important; }
+  body.cc-doc-abierto #ccDocOverlay { position: static; display: block; background: #fff; padding: 0; overflow: visible; }
+  body.cc-doc-abierto .ccdocbarra { display: none !important; }
+  body.cc-doc-abierto .ccdocwrap { max-width: none; }
+  body.cc-doc-abierto .ccpapel { box-shadow: none; border-radius: 0; padding: 0; font-size: 12pt; }
+}
 
 /* ---------- Órdenes de trabajo ---------- */
 .otchecks { display: grid; gap: 6px; margin-bottom: 6px; }
@@ -2552,6 +2591,7 @@ body.estado-en-menu .estadobar { display: none; }
         <button type="button" class="destacado" id="btnNuevo" role="menuitem">Registrar mantenimiento</button>
         <button type="button" id="btnPlanes" role="menuitem">Planes preventivos</button>
         <button type="button" id="btnOrdenes" role="menuitem">Órdenes de trabajo</button>
+        <button type="button" id="btnCuentas" role="menuitem">Cuentas de cobro</button>
         <button type="button" id="btnPlantilla" role="menuitem">Cargar plantilla preventiva</button>
         <button type="button" id="btnCsv" role="menuitem">Descargar CSV</button>
         <div class="menusep"></div>
@@ -2589,6 +2629,7 @@ body.estado-en-menu .estadobar { display: none; }
     <button type="button" id="masFin">Finanzas</button>
     <button type="button" id="masPlanes">Planes preventivos</button>
     <button type="button" id="masOrd">Órdenes de trabajo</button>
+    <button type="button" id="masCuentas">Cuentas de cobro</button>
   </div>
 </nav>
 
@@ -2654,7 +2695,7 @@ body.estado-en-menu .estadobar { display: none; }
     <p class="credito">Desarrollado por: Daniel Morales V</p>
     <!-- Versión: el primer número sube con un cambio grande, el segundo con una función nueva
          y el tercero con un arreglo o ajuste. Se actualiza en cada publicación y se anota en changelog.txt. -->
-    <p class="version">Versión 2.6.1</p>
+    <p class="version">Versión 2.7.0</p>
   </div>
 </footer>
 
@@ -3241,6 +3282,49 @@ body.estado-en-menu .estadobar { display: none; }
     <h2 id="ordDialogTitulo"></h2>
     <div class="conftexto" id="ordDialogCuerpo"></div>
     <div class="sheet-actions" id="ordDialogAcciones"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ccOverlay" hidden>
+  <form class="sheet" id="ccForm" novalidate>
+    <h2 id="ccTitulo">Nueva cuenta de cobro</h2>
+    <p class="solguia" id="ccGuia">Se numera sola al guardarla. Después la imprimes o la guardas en PDF, y el contratista la firma en el espacio de la firma.</p>
+    <div class="formgrid">
+      <div class="f wide"><label for="ccEmpresa">Empresa a la que se cobra</label><select id="ccEmpresa"></select></div>
+      <div class="f wide"><label for="ccOrden">Orden de trabajo (opcional)</label><select id="ccOrden"></select><span class="hint">Si eliges una, se llenan el contratista, el concepto, la sede y el valor.</span></div>
+      <div class="f wide"><label for="ccContratista">Nombre del contratista</label><input id="ccContratista" maxlength="160" autocomplete="off" list="ccContratistas" placeholder="Nombre completo o razón social"><datalist id="ccContratistas"></datalist></div>
+      <div class="f"><label for="ccTipoDoc">Tipo de documento</label><select id="ccTipoDoc"></select></div>
+      <div class="f"><label for="ccNumeroDoc">Número de documento</label><input id="ccNumeroDoc" maxlength="40" autocomplete="off" inputmode="numeric" placeholder="Ej.: 1.234.567.890"></div>
+      <div class="f"><label for="ccTel">Teléfono (opcional)</label><input id="ccTel" type="tel" maxlength="30" autocomplete="off"></div>
+      <div class="f"><label for="ccDireccion">Dirección (opcional)</label><input id="ccDireccion" maxlength="200" autocomplete="off"></div>
+      <div class="f wide"><label for="ccConcepto">Por concepto de</label><textarea id="ccConcepto" maxlength="3000" placeholder="Ej.: Mano de obra del cambio de seis (6) baldosas en BRC Único."></textarea></div>
+      <div class="f"><label for="ccValor">Valor (COP)</label><input id="ccValor" type="number" min="1" step="1" inputmode="numeric" placeholder="0"><span class="hint" id="ccValorLetras"></span></div>
+      <div class="f"><label for="ccPunto">Sede (opcional)</label><select id="ccPunto"></select></div>
+      <div class="f"><label for="ccCiudad">Ciudad</label><input id="ccCiudad" maxlength="80" autocomplete="off" list="ccCiudades" placeholder="Ej.: Barranquilla"><datalist id="ccCiudades"><option value="Barranquilla"><option value="Sincelejo"></datalist></div>
+      <div class="f"><label for="ccFecha">Fecha</label><input id="ccFecha" type="date"></div>
+      <div class="f"><label for="ccBanco">Banco (opcional)</label><input id="ccBanco" maxlength="80" autocomplete="off" list="ccBancos" placeholder="Ej.: Bancolombia"><datalist id="ccBancos"><option value="Bancolombia"><option value="Davivienda"><option value="Banco de Bogotá"><option value="BBVA"><option value="Banco de Occidente"><option value="Banco Popular"><option value="Banco Caja Social"><option value="Banco AV Villas"><option value="Nequi"><option value="Daviplata"></datalist></div>
+      <div class="f"><label for="ccTipoCuenta">Tipo de cuenta</label><select id="ccTipoCuenta"></select></div>
+      <div class="f"><label for="ccNumeroCuenta">Número de cuenta</label><input id="ccNumeroCuenta" maxlength="40" autocomplete="off" inputmode="numeric"></div>
+      <div class="f"><label for="ccTitular">Titular de la cuenta</label><input id="ccTitular" maxlength="160" autocomplete="off" placeholder="Si es otra persona"></div>
+      <div class="f wide"><label for="ccObs">Observaciones (opcional)</label><textarea id="ccObs" maxlength="2000"></textarea></div>
+      <div class="f wide"><div class="otchecks"><label><input type="checkbox" id="ccDeclaracion">Incluir la declaración del contratista de que no es responsable de IVA ni está obligado a facturar</label></div></div>
+    </div>
+    <div class="formerror" id="ccError" hidden></div>
+    <div class="sheet-actions">
+      <button type="button" id="ccCancelar">Cancelar</button>
+      <button type="submit" class="primary" id="ccGuardar">Guardar y ver</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay ccdocoverlay" id="ccDocOverlay" hidden>
+  <div class="ccdocwrap">
+    <div class="ccdocbarra">
+      <button type="button" id="ccDocCerrar">Cerrar</button>
+      <button type="button" id="ccDocEditar">Editar</button>
+      <button type="button" class="primary" id="ccDocImprimir">Imprimir o guardar PDF</button>
+    </div>
+    <article class="ccpapel" id="ccPapel"></article>
   </div>
 </div>
 
@@ -4957,6 +5041,10 @@ body.estado-en-menu .estadobar { display: none; }
     }
     if (state.seccion === "ordenes") {
       el.content.appendChild(vistaOrdenes());
+      return;
+    }
+    if (state.seccion === "cuentas") {
+      el.content.appendChild(vistaCuentas());
       return;
     }
     if (state.seccion === "solicitudes") {
@@ -6821,6 +6909,7 @@ body.estado-en-menu .estadobar { display: none; }
       cargarPlanes();
       cargarComentarios();
       cargarOrdenes();
+      cargarCuentas();
     }
     cargarEstado();
     cargarSolicitudes();
@@ -6843,6 +6932,8 @@ body.estado-en-menu .estadobar { display: none; }
     state.planesCargados = false;
     state.ordenes = [];
     state.ordCargadas = false;
+    state.cuentas = [];
+    state.ccCargadas = false;
     if (typeof cerrarCapaOrden === "function") cerrarCapaOrden();
     state.comentarios = [];
     cerrarFicha();
@@ -7187,12 +7278,14 @@ body.estado-en-menu .estadobar { display: none; }
     document.body.classList.toggle("en-hoy", state.seccion === "hoy");
     document.body.classList.toggle("en-planes", state.seccion === "planes");
     document.body.classList.toggle("en-ordenes", state.seccion === "ordenes");
+    document.body.classList.toggle("en-cuentas", state.seccion === "cuentas");
     document.getElementById("btnOrdenes").hidden = state.perfil === "punto";
+    document.getElementById("btnCuentas").hidden = state.perfil === "punto";
     document.body.classList.toggle("modo-punto", state.perfil === "punto");
     /* El punto no tiene barra de secciones: usa el botón flotante. El coordinador, el de la barra. */
     el.fab.hidden = state.perfil !== "punto";
     el.tabNueva.hidden = state.perfil === "punto" || !puedeSolicitar();
-    el.tabMas.setAttribute("aria-pressed", state.seccion === "activos" || state.seccion === "finanzas" || state.seccion === "ordenes" ? "true" : "false");
+    el.tabMas.setAttribute("aria-pressed", state.seccion === "activos" || state.seccion === "finanzas" || state.seccion === "ordenes" || state.seccion === "cuentas" ? "true" : "false");
     document.title = (state.perfil === "coordinador" && nuevas ? "(" + nuevas + ") " : "") + TITULO;
   }
 
@@ -10926,6 +11019,12 @@ body.estado-en-menu .estadobar { display: none; }
         acts.appendChild(botonChico("Ver acta", "", ver));
         acts.appendChild(botonChico("Compartir enlace", "", function () { compartirOrden(o); }));
       }
+      if (o.estado !== "Borrador" && o.estado !== "Anulada") {
+        var ccDeOT = cuentaDeOrden(o.id);
+        menu.push(ccDeOT
+          ? { texto: "Ver cuenta de cobro " + codigoCC(ccDeOT), fn: function () { verCuenta(ccDeOT); } }
+          : { texto: "Generar cuenta de cobro", fn: function () { abrirCuenta(null, cuentaDesdeOrden(o)); } });
+      }
       if (o.estado !== "Anulada" && o.estado !== "Recibida") {
         menu.push({ texto: "Anular", peligro: true, fn: function () { anularOrden(o); } });
       }
@@ -11593,11 +11692,687 @@ body.estado-en-menu .estadobar { display: none; }
     if (!ordDlg.overlay.hidden) { cerrarDialogo(); return true; }
     if (!acf.overlay.hidden) { cerrarActa(); return true; }
     if (!otf.overlay.hidden) { cerrarOrden(); return true; }
+    if (typeof cerrarCapaCuenta === "function" && cerrarCapaCuenta()) return true;
     return false;
   }
 
   document.getElementById("masOrd").addEventListener("click", function () { abrirMas(false); irASeccion("ordenes"); });
   document.getElementById("btnOrdenes").addEventListener("click", function () { abrirMenu(false); irASeccion("ordenes"); });
+
+  /* ---------- cuentas de cobro ---------- */
+
+  /* Cada pago a un contratista lleva su cuenta de cobro numerada (CC-año-número), dirigida a
+     Buffalo Ribs S.A.S o a Inversiones BRC Company S.A.S. Se ve como documento en la app, se imprime
+     o se guarda en PDF, y el contratista la firma a mano en el espacio de la firma. */
+
+  var CC_EMPRESAS = [
+    { id: "buffalo-ribs", nombre: "BUFFALO RIBS S.A.S", nit: "902.038.051-2", corto: "Buffalo Ribs" },
+    { id: "inversiones-brc", nombre: "INVERSIONES BRC COMPANY S.A.S", nit: "901.927.524-5", corto: "Inversiones BRC" }
+  ];
+  var CC_TIPOS_DOC = [
+    { id: "CC", nombre: "Cédula de ciudadanía (C.C.)", sigla: "C.C." },
+    { id: "CE", nombre: "Cédula de extranjería (C.E.)", sigla: "C.E." },
+    { id: "NIT", nombre: "NIT", sigla: "NIT" },
+    { id: "PPT", nombre: "Permiso por protección temporal (PPT)", sigla: "PPT" },
+    { id: "PA", nombre: "Pasaporte", sigla: "Pasaporte" }
+  ];
+  var CC_TIPOS_CUENTA = ["Ahorros", "Corriente", "Depósito electrónico"];
+  var CC_ESTADO_CLASS = { "Pendiente": "st-Programado", "Pagada": "st-Completado", "Anulada": "st-Pendiente" };
+  var CC_ESTADO_TEXTO = { "Pendiente": "Pendiente de pago", "Pagada": "Pagada", "Anulada": "Anulada" };
+  var CC_DECLARACION = "Declaro que no soy responsable del impuesto sobre las ventas (IVA) y que no estoy " +
+    "obligado(a) a expedir factura de venta.";
+  var MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre"];
+
+  state.cuentas = [];
+  state.ccCargadas = false;
+  state.ccFiltro = "pendientes";
+
+  var ccEditando = null;
+  var ccViendo = null;
+
+  function codigoCC(c) {
+    return "CC-" + c.anio + "-" + String(c.numero).padStart(4, "0");
+  }
+  function empresaCC(id) {
+    for (var i = 0; i < CC_EMPRESAS.length; i++) if (CC_EMPRESAS[i].id === id) return CC_EMPRESAS[i];
+    return { id: id, nombre: id || "", nit: "", corto: id || "" };
+  }
+  function siglaDoc(id) {
+    for (var i = 0; i < CC_TIPOS_DOC.length; i++) if (CC_TIPOS_DOC[i].id === id) return CC_TIPOS_DOC[i].sigla;
+    return id || "";
+  }
+  function fechaLarga(iso) {
+    if (!iso) return "";
+    var p = String(iso).slice(0, 10).split("-");
+    if (p.length !== 3) return iso;
+    return Number(p[2]) + " de " + MESES_LARGOS[Number(p[1]) - 1] + " de " + p[0];
+  }
+  function hoyISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  /* Valor en letras, como se escribe en una cuenta de cobro: "CUATROCIENTOS MIL PESOS M/CTE". */
+  var LET_UNI = ["", "UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE",
+    "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISÉIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE",
+    "VEINTE", "VEINTIUNO", "VEINTIDÓS", "VEINTITRÉS", "VEINTICUATRO", "VEINTICINCO", "VEINTISÉIS",
+    "VEINTISIETE", "VEINTIOCHO", "VEINTINUEVE"];
+  var LET_DEC = ["", "", "", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA", "SETENTA", "OCHENTA", "NOVENTA"];
+  var LET_CEN = ["", "CIENTO", "DOSCIENTOS", "TRESCIENTOS", "CUATROCIENTOS", "QUINIENTOS", "SEISCIENTOS",
+    "SETECIENTOS", "OCHOCIENTOS", "NOVECIENTOS"];
+
+  function letrasMenorMil(n) {
+    if (n === 0) return "";
+    if (n === 100) return "CIEN";
+    var c = Math.floor(n / 100), r = n % 100, partes = [];
+    if (c) partes.push(LET_CEN[c]);
+    if (r) {
+      if (r < 30) partes.push(LET_UNI[r]);
+      else partes.push(LET_DEC[Math.floor(r / 10)] + (r % 10 ? " Y " + LET_UNI[r % 10] : ""));
+    }
+    return partes.join(" ");
+  }
+  /* Antes de MIL, MILLONES o PESOS, "uno" se acorta: VEINTIÚN MIL, UN MILLÓN, TREINTA Y UN PESOS. */
+  function apocopar(t) {
+    return t.replace(/VEINTIUNO$/, "VEINTIÚN").replace(/UNO$/, "UN");
+  }
+  function letrasMenorMillon(n) {
+    var miles = Math.floor(n / 1000), resto = n % 1000, partes = [];
+    if (miles === 1) partes.push("MIL");
+    else if (miles > 1) partes.push(apocopar(letrasMenorMil(miles)) + " MIL");
+    if (resto) partes.push(letrasMenorMil(resto));
+    return partes.join(" ");
+  }
+  function valorEnLetras(valor) {
+    var n = Math.round(Number(valor));
+    if (!isFinite(n) || n < 0) return "";
+    if (n === 0) return "CERO PESOS M/CTE";
+    var millones = Math.floor(n / 1000000), resto = n % 1000000, partes = [];
+    if (millones === 1) partes.push("UN MILLÓN");
+    else if (millones > 1) partes.push(apocopar(letrasMenorMillon(millones)) + " MILLONES");
+    if (resto) partes.push(apocopar(letrasMenorMillon(resto)));
+    var texto = partes.join(" ");
+    return texto + (millones && !resto ? " DE PESOS" : (n === 1 ? " PESO" : " PESOS")) + " M/CTE";
+  }
+
+  function cargarCuentas() {
+    if (!sb) return Promise.resolve();
+    return sb.from("cuentas_cobro").select("*")
+      .order("anio", { ascending: false }).order("numero", { ascending: false })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        state.cuentas = res.data || [];
+        state.ccCargadas = true;
+        render();
+      }).catch(function () {
+        state.ccCargadas = true;
+        render();
+      });
+  }
+
+  function cuentaDeOrden(id) {
+    var lista = state.cuentas.filter(function (c) { return c.orden_id === id && c.estado !== "Anulada"; });
+    return lista.length ? lista[0] : null;
+  }
+
+  function cuentasVisibles() {
+    var lista = state.cuentas.filter(function (c) { return !c.punto || enPuntoElegido(c); });
+    if (state.ccFiltro === "pendientes") lista = lista.filter(function (c) { return c.estado === "Pendiente"; });
+    if (state.ccFiltro === "pagadas") lista = lista.filter(function (c) { return c.estado === "Pagada"; });
+    if (state.ccFiltro === "anuladas") lista = lista.filter(function (c) { return c.estado === "Anulada"; });
+    return lista;
+  }
+
+  function vistaCuentas() {
+    var wrap = document.createElement("section");
+    wrap.className = "cat";
+
+    var head = document.createElement("div");
+    head.className = "solhead";
+    var h = document.createElement("h2");
+    h.textContent = "Cuentas de cobro";
+    head.appendChild(h);
+    if (!soloLectura()) {
+      var nuevo = document.createElement("button");
+      nuevo.type = "button";
+      nuevo.className = "primary";
+      nuevo.textContent = "Nueva cuenta de cobro";
+      nuevo.addEventListener("click", function () { abrirCuenta(null, null); });
+      head.appendChild(nuevo);
+    }
+    wrap.appendChild(head);
+
+    var guia = document.createElement("p");
+    guia.className = "solguia";
+    guia.textContent = "Escribe los datos del contratista, elige la empresa a la que se le cobra y la app arma la cuenta de cobro " +
+      "numerada, lista para imprimir o guardar en PDF, con el espacio para la firma del contratista.";
+    wrap.appendChild(guia);
+
+    var box = document.createElement("div");
+    box.className = "viewtoggle solfiltros";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Qué cuentas de cobro ver");
+    [["pendientes", "Pendientes"], ["pagadas", "Pagadas"], ["anuladas", "Anuladas"], ["todas", "Todas"]].forEach(function (par) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = par[1];
+      b.setAttribute("aria-pressed", state.ccFiltro === par[0] ? "true" : "false");
+      b.addEventListener("click", function () { state.ccFiltro = par[0]; render(); });
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+
+    if (!state.ccCargadas) {
+      wrap.appendChild(panel("Cargando cuentas de cobro", ["Estamos trayendo las cuentas de cobro."], []));
+      return wrap;
+    }
+    var lista = cuentasVisibles();
+    if (lista.length && state.ccFiltro !== "anuladas") {
+      var porEmpresa = {};
+      lista.forEach(function (c) {
+        if (c.estado === "Anulada") return;
+        porEmpresa[c.empresa] = (porEmpresa[c.empresa] || 0) + Number(c.valor || 0);
+      });
+      var tot = Object.keys(porEmpresa).map(function (k) { return empresaCC(k).corto + ": " + cop(porEmpresa[k]); });
+      if (tot.length) {
+        var t = document.createElement("p");
+        t.className = "solguia";
+        t.textContent = "Total" + (state.ccFiltro === "pendientes" ? " pendiente" : "") + " · " + tot.join(" · ");
+        wrap.appendChild(t);
+      }
+    }
+    if (!lista.length) {
+      var vacio = document.createElement("p");
+      vacio.className = "cat-empty";
+      vacio.textContent = state.cuentas.length
+        ? "No hay cuentas de cobro con este filtro."
+        : "Todavía no hay cuentas de cobro. Créala desde aquí, o desde una orden de trabajo con «Generar cuenta de cobro».";
+      wrap.appendChild(vacio);
+      return wrap;
+    }
+    var grid = document.createElement("div");
+    grid.className = "cards";
+    lista.forEach(function (c) { grid.appendChild(tarjetaCuenta(c)); });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function tarjetaCuenta(c) {
+    var card = document.createElement("article");
+    card.className = "card";
+    card.id = "cc-" + c.id;
+
+    var top = document.createElement("div");
+    top.className = "card-top";
+    var etq = document.createElement("div");
+    etq.className = "titulo-etq";
+    etq.appendChild(badge(CC_ESTADO_TEXTO[c.estado] || c.estado, CC_ESTADO_CLASS[c.estado] || "neutral"));
+    etq.appendChild(badge(empresaCC(c.empresa).corto, "neutral"));
+    if (c.punto) etq.appendChild(badge(nombrePunto(c.punto), "pt-" + c.punto));
+    top.appendChild(etq);
+    var d = document.createElement("p");
+    d.className = "card-desc";
+    var concepto = String(c.concepto || "").split(/\r?\n/)[0];
+    d.textContent = concepto.length > 140 ? concepto.slice(0, 137) + "…" : concepto;
+    top.appendChild(d);
+    card.appendChild(top);
+
+    var dl = document.createElement("dl");
+    dl.className = "dl";
+    pareja(dl, "Cuenta", codigoCC(c), true);
+    pareja(dl, "Contratista", c.contratista + " · " + siglaDoc(c.tipo_doc) + " " + c.numero_doc, true);
+    pareja(dl, "Valor", cop(c.valor));
+    pareja(dl, "Fecha", fecha(c.fecha));
+    if (c.orden_id) {
+      var ot = state.ordenes.filter(function (o) { return o.id === c.orden_id; })[0];
+      if (ot) pareja(dl, "Orden", codigoOT(ot), true);
+    }
+    if (c.estado === "Pagada") pareja(dl, "Pagada", fecha(c.pagada_en));
+    if (c.estado === "Anulada" && c.anulada_motivo) pareja(dl, "Motivo", c.anulada_motivo, true);
+    card.appendChild(dl);
+
+    var acts = document.createElement("div");
+    acts.className = "card-actions";
+    var menu = [];
+    acts.appendChild(botonChico("Ver e imprimir", "primary", function () { verCuenta(c); }));
+    if (!soloLectura()) {
+      if (c.estado === "Pendiente") {
+        acts.appendChild(botonChico("Marcar pagada", "", function () { pagarCuenta(c); }));
+        menu.push({ texto: "Editar", fn: function () { abrirCuenta(c, null); } });
+        menu.push({ texto: "Anular", peligro: true, fn: function () { anularCuenta(c); } });
+      } else if (c.estado === "Pagada") {
+        menu.push({ texto: "Volver a pendiente", fn: function () { cambiarEstadoCuenta(c, { estado: "Pendiente" }, "quedó pendiente de pago"); } });
+      }
+      if (c.estado !== "Pagada") menu.push({ texto: "Eliminar", peligro: true, fn: function () { eliminarCuenta(c); } });
+    }
+    if (c.orden_id && state.ordenes.some(function (o) { return o.id === c.orden_id; })) {
+      menu.push({ texto: "Ver orden de trabajo", fn: function () {
+        var ot = state.ordenes.filter(function (o) { return o.id === c.orden_id; })[0];
+        if (ot) irAOrden(ot);
+      } });
+    }
+    if (menu.length) acts.appendChild(botonAcciones(menu, "Más acciones de la cuenta de cobro"));
+    card.appendChild(acts);
+    return card;
+  }
+
+  function cuentaDesdeOrden(o) {
+    var doc = String(o.contratista_doc || "");
+    return {
+      orden_id: o.id,
+      punto: o.punto,
+      contratista: o.contratista || "",
+      tipo_doc: /nit/i.test(doc) ? "NIT" : "CC",
+      numero_doc: doc.replace(/^\s*(nit|c\.?\s*c\.?|c\.?\s*e\.?)\s*(no\.?|n°|#)?\s*/i, ""),
+      contratista_tel: o.contratista_tel || "",
+      concepto: (o.titulo || "") + ", según la orden de trabajo " + codigoOT(o) + " en " + nombrePunto(o.punto) + ".",
+      valor: o.valor
+    };
+  }
+
+  /* ---------- editor ---------- */
+
+  var ccf = {
+    overlay: document.getElementById("ccOverlay"),
+    form: document.getElementById("ccForm"),
+    titulo: document.getElementById("ccTitulo"),
+    empresa: document.getElementById("ccEmpresa"),
+    orden: document.getElementById("ccOrden"),
+    contratista: document.getElementById("ccContratista"),
+    contratistas: document.getElementById("ccContratistas"),
+    tipoDoc: document.getElementById("ccTipoDoc"),
+    numeroDoc: document.getElementById("ccNumeroDoc"),
+    tel: document.getElementById("ccTel"),
+    direccion: document.getElementById("ccDireccion"),
+    concepto: document.getElementById("ccConcepto"),
+    valor: document.getElementById("ccValor"),
+    letras: document.getElementById("ccValorLetras"),
+    punto: document.getElementById("ccPunto"),
+    ciudad: document.getElementById("ccCiudad"),
+    fecha: document.getElementById("ccFecha"),
+    banco: document.getElementById("ccBanco"),
+    tipoCuenta: document.getElementById("ccTipoCuenta"),
+    numeroCuenta: document.getElementById("ccNumeroCuenta"),
+    titular: document.getElementById("ccTitular"),
+    obs: document.getElementById("ccObs"),
+    declaracion: document.getElementById("ccDeclaracion"),
+    error: document.getElementById("ccError"),
+    guardar: document.getElementById("ccGuardar")
+  };
+
+  fillSelect(ccf.empresa, CC_EMPRESAS.map(function (e) { return { value: e.id, label: e.nombre + " · NIT " + e.nit }; }), "Elige la empresa");
+  fillSelect(ccf.tipoDoc, CC_TIPOS_DOC.map(function (t) { return { value: t.id, label: t.nombre }; }));
+  fillSelect(ccf.tipoCuenta, CC_TIPOS_CUENTA.map(function (t) { return { value: t, label: t }; }), "Sin especificar");
+  fillSelect(ccf.punto, PUNTOS.map(function (p) { return { value: p.id, label: p.nombre }; }), "Ninguna");
+
+  function letrasVivas() {
+    var v = ccf.valor.value === "" ? NaN : Number(ccf.valor.value);
+    ccf.letras.textContent = v > 0 ? valorEnLetras(v) : "";
+  }
+  ccf.valor.addEventListener("input", letrasVivas);
+
+  /* Contratistas ya conocidos (de cuentas anteriores y de las órdenes) para no escribirlos de nuevo. */
+  function llenarContratistas() {
+    var vistos = {};
+    ccf.contratistas.textContent = "";
+    state.cuentas.concat(state.ordenes.map(function (o) { return { contratista: o.contratista }; })).forEach(function (x) {
+      var n = String(x.contratista || "").trim();
+      if (!n || vistos[n.toLowerCase()]) return;
+      vistos[n.toLowerCase()] = true;
+      var op = document.createElement("option");
+      op.value = n;
+      ccf.contratistas.appendChild(op);
+    });
+  }
+  function siVacio(input, valor) {
+    if (!input.value && valor) input.value = valor;
+  }
+  ccf.contratista.addEventListener("change", function () {
+    var n = ccf.contratista.value.trim().toLowerCase();
+    if (!n) return;
+    var previa = state.cuentas.filter(function (c) { return String(c.contratista).trim().toLowerCase() === n; })[0];
+    if (previa) {
+      if (!ccf.numeroDoc.value) { ccf.tipoDoc.value = previa.tipo_doc; ccf.numeroDoc.value = previa.numero_doc; }
+      siVacio(ccf.tel, previa.contratista_tel);
+      siVacio(ccf.direccion, previa.contratista_direccion);
+      siVacio(ccf.banco, previa.banco);
+      if (!ccf.tipoCuenta.value && previa.tipo_cuenta) ccf.tipoCuenta.value = previa.tipo_cuenta;
+      siVacio(ccf.numeroCuenta, previa.numero_cuenta);
+      siVacio(ccf.titular, previa.titular_cuenta);
+      return;
+    }
+    var ot = state.ordenes.filter(function (o) { return String(o.contratista || "").trim().toLowerCase() === n; })[0];
+    if (ot) {
+      var base = cuentaDesdeOrden(ot);
+      if (!ccf.numeroDoc.value && base.numero_doc) { ccf.tipoDoc.value = base.tipo_doc; ccf.numeroDoc.value = base.numero_doc; }
+      siVacio(ccf.tel, base.contratista_tel);
+    }
+  });
+
+  function llenarOrdenesCC(elegida) {
+    var lista = state.ordenes.filter(function (o) { return o.estado !== "Borrador" && o.estado !== "Anulada"; });
+    fillSelect(ccf.orden, lista.map(function (o) {
+      return { value: o.id, label: codigoOT(o) + " · " + (o.contratista || "sin contratista") + " · " + o.titulo };
+    }), "Ninguna");
+    ccf.orden.value = elegida || "";
+  }
+  ccf.orden.addEventListener("change", function () {
+    var o = state.ordenes.filter(function (x) { return x.id === ccf.orden.value; })[0];
+    if (!o) return;
+    var b = cuentaDesdeOrden(o);
+    ccf.contratista.value = b.contratista;
+    ccf.tipoDoc.value = b.tipo_doc;
+    ccf.numeroDoc.value = b.numero_doc;
+    ccf.tel.value = b.contratista_tel;
+    ccf.concepto.value = b.concepto;
+    ccf.valor.value = b.valor === null || b.valor === undefined ? "" : String(b.valor);
+    ccf.punto.value = b.punto || "";
+    letrasVivas();
+    ccf.contratista.dispatchEvent(new Event("change"));
+  });
+
+  /* c: cuenta existente; base: datos para una nueva (por ejemplo, desde una orden de trabajo). */
+  function abrirCuenta(c, base) {
+    if (!sb) return sinBase();
+    ccEditando = c;
+    var d = c || base || {};
+    ccf.titulo.textContent = c ? "Editar " + codigoCC(c) : "Nueva cuenta de cobro";
+    llenarContratistas();
+    llenarOrdenesCC(d.orden_id || "");
+    ccf.empresa.value = d.empresa || "";
+    ccf.contratista.value = d.contratista || "";
+    ccf.tipoDoc.value = d.tipo_doc || "CC";
+    ccf.numeroDoc.value = d.numero_doc || "";
+    ccf.tel.value = d.contratista_tel || "";
+    ccf.direccion.value = d.contratista_direccion || "";
+    ccf.concepto.value = d.concepto || "";
+    ccf.valor.value = d.valor === null || d.valor === undefined ? "" : String(d.valor);
+    ccf.punto.value = d.punto || "";
+    ccf.ciudad.value = c ? (c.ciudad || "") : (lee("brc.ccCiudad") || "");
+    ccf.fecha.value = d.fecha || hoyISO();
+    ccf.banco.value = d.banco || "";
+    ccf.tipoCuenta.value = d.tipo_cuenta || "";
+    ccf.numeroCuenta.value = d.numero_cuenta || "";
+    ccf.titular.value = d.titular_cuenta || "";
+    ccf.obs.value = d.observaciones || "";
+    ccf.declaracion.checked = !!d.declaracion_iva;
+    letrasVivas();
+    if (!c && base && base.contratista) ccf.contratista.dispatchEvent(new Event("change"));
+    ccf.error.hidden = true;
+    ccf.guardar.disabled = false;
+    ccf.guardar.textContent = c ? "Guardar y ver" : "Crear y ver";
+    ccf.overlay.hidden = false;
+    setTimeout(function () { ccf.empresa.focus(); }, 30);
+  }
+
+  function cerrarCuenta() {
+    ccf.overlay.hidden = true;
+    ccEditando = null;
+  }
+
+  function filaCuenta() {
+    var valor = ccf.valor.value === "" ? null : Math.round(Number(ccf.valor.value));
+    return {
+      empresa: ccf.empresa.value || null,
+      orden_id: ccf.orden.value || null,
+      contratista: ccf.contratista.value.trim(),
+      tipo_doc: ccf.tipoDoc.value,
+      numero_doc: ccf.numeroDoc.value.trim(),
+      contratista_tel: ccf.tel.value.trim(),
+      contratista_direccion: ccf.direccion.value.trim(),
+      concepto: ccf.concepto.value.trim(),
+      valor: isNaN(valor) ? null : valor,
+      punto: ccf.punto.value || null,
+      ciudad: ccf.ciudad.value.trim(),
+      fecha: ccf.fecha.value || null,
+      banco: ccf.banco.value.trim(),
+      tipo_cuenta: ccf.tipoCuenta.value,
+      numero_cuenta: ccf.numeroCuenta.value.trim(),
+      titular_cuenta: ccf.titular.value.trim(),
+      observaciones: ccf.obs.value.trim(),
+      declaracion_iva: ccf.declaracion.checked
+    };
+  }
+
+  function guardarCuenta() {
+    if (!sb) return sinBase();
+    var f = filaCuenta();
+    var falta = [];
+    if (!f.empresa) falta.push("la empresa a la que se cobra");
+    if (!f.contratista) falta.push("el nombre del contratista");
+    if (!f.numero_doc) falta.push("el número de documento");
+    if (!f.concepto) falta.push("el concepto");
+    if (!f.valor || f.valor <= 0) falta.push("el valor");
+    if (!f.ciudad) falta.push("la ciudad");
+    if (!f.fecha) falta.push("la fecha");
+    if (falta.length) {
+      ccf.error.textContent = "Falta " + falta.join(", ") + ".";
+      ccf.error.hidden = false;
+      return;
+    }
+    ccf.error.hidden = true;
+    ccf.guardar.disabled = true;
+    guarda("brc.ccCiudad", f.ciudad);
+    var c = ccEditando;
+    var pedido = c
+      ? sb.from("cuentas_cobro").update(f).eq("id", c.id).select().single()
+      : sb.from("cuentas_cobro").insert(f).select().single();
+    pedido.then(function (res) {
+      if (res.error) throw res.error;
+      var guardada = res.data;
+      cerrarCuenta();
+      toast((c ? "Cuenta " : "Cuenta de cobro ") + codigoCC(guardada) + (c ? " guardada." : " creada."));
+      return cargarCuentas().then(function () { verCuenta(guardada); });
+    }).catch(function () {
+      ccf.guardar.disabled = false;
+      ccf.error.textContent = "No se pudo guardar la cuenta de cobro. Revisa la conexión y que hayas entrado como coordinador.";
+      ccf.error.hidden = false;
+    });
+  }
+
+  ccf.form.addEventListener("submit", function (ev) { ev.preventDefault(); guardarCuenta(); });
+  document.getElementById("ccCancelar").addEventListener("click", cerrarCuenta);
+
+  /* ---------- pagar, anular y eliminar ---------- */
+
+  function cambiarEstadoCuenta(c, cambios, texto) {
+    return sb.from("cuentas_cobro").update(cambios).eq("id", c.id).select().single().then(function (res) {
+      if (res.error) throw res.error;
+      toast("La cuenta " + codigoCC(c) + " " + texto + ".");
+      return cargarCuentas();
+    }).catch(fallo);
+  }
+
+  function pagarCuenta(c) {
+    var lbl = document.createElement("label");
+    lbl.className = "f";
+    var t = document.createElement("span");
+    t.className = "hint";
+    t.textContent = "Fecha del pago";
+    var inp = document.createElement("input");
+    inp.type = "date";
+    inp.value = hoyISO();
+    lbl.appendChild(t);
+    lbl.appendChild(inp);
+    abrirDialogo("Marcar pagada " + codigoCC(c), [
+      parrafo(c.contratista + " · " + cop(c.valor) + " · " + empresaCC(c.empresa).corto),
+      lbl
+    ], [
+      { texto: "Cancelar", fn: cerrarDialogo },
+      { texto: "Marcar pagada", cls: "primary", fn: function () {
+        cerrarDialogo();
+        cambiarEstadoCuenta(c, { estado: "Pagada", pagada_en: inp.value || hoyISO() }, "quedó pagada");
+      } }
+    ]);
+  }
+
+  function anularCuenta(c) {
+    var lbl = document.createElement("label");
+    lbl.className = "f";
+    var t = document.createElement("span");
+    t.className = "hint";
+    t.textContent = "Motivo (opcional)";
+    var txt = document.createElement("textarea");
+    txt.maxLength = 500;
+    lbl.appendChild(t);
+    lbl.appendChild(txt);
+    abrirDialogo("Anular " + codigoCC(c), [
+      parrafo("La cuenta queda anulada y no se suma en los pendientes. Su número no se vuelve a usar."),
+      lbl
+    ], [
+      { texto: "Cancelar", fn: cerrarDialogo },
+      { texto: "Anular cuenta", cls: "danger", fn: function () {
+        cerrarDialogo();
+        cambiarEstadoCuenta(c, { estado: "Anulada", anulada_motivo: txt.value.trim() }, "quedó anulada");
+      } }
+    ]);
+  }
+
+  function eliminarCuenta(c) {
+    abrirDialogo("Eliminar " + codigoCC(c), [
+      parrafo("La cuenta de cobro se borra de la app. Su número no se vuelve a usar.")
+    ], [
+      { texto: "Cancelar", fn: cerrarDialogo },
+      { texto: "Eliminar", cls: "danger", fn: function () {
+        cerrarDialogo();
+        sb.from("cuentas_cobro").delete().eq("id", c.id).select("id").then(function (res) {
+          if (res.error) throw res.error;
+          if (!res.data || !res.data.length) { toast("No se eliminó: una cuenta pagada no se puede borrar."); return; }
+          toast("Cuenta de cobro eliminada.");
+          return cargarCuentas();
+        }).catch(fallo);
+      } }
+    ]);
+  }
+
+  /* ---------- el documento ---------- */
+
+  var ccd = {
+    overlay: document.getElementById("ccDocOverlay"),
+    papel: document.getElementById("ccPapel"),
+    editar: document.getElementById("ccDocEditar")
+  };
+
+  function nodoCC(tag, cls, texto) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (texto !== undefined && texto !== null) n.textContent = texto;
+    return n;
+  }
+
+  function pintarDocumento(c) {
+    var p = ccd.papel;
+    p.textContent = "";
+    var emp = empresaCC(c.empresa);
+    var sigla = siglaDoc(c.tipo_doc);
+
+    if (c.estado === "Anulada") p.appendChild(nodoCC("p", "ccanulada", "ANULADA"));
+    p.appendChild(nodoCC("h1", "", "CUENTA DE COBRO"));
+    p.appendChild(nodoCC("p", "ccnum", "No. " + codigoCC(c)));
+    p.appendChild(nodoCC("p", "cclugar", (c.ciudad ? c.ciudad + ", " : "") + fechaLarga(c.fecha)));
+
+    var a = nodoCC("div", "ccbloque");
+    a.appendChild(nodoCC("p", "ccfuerte", emp.nombre));
+    a.appendChild(nodoCC("p", "", "NIT " + emp.nit));
+    p.appendChild(a);
+
+    p.appendChild(nodoCC("p", "cclabel", "DEBE A:"));
+    var b = nodoCC("div", "ccbloque");
+    b.appendChild(nodoCC("p", "ccfuerte", String(c.contratista).toUpperCase()));
+    b.appendChild(nodoCC("p", "", sigla + " No. " + c.numero_doc));
+    if (c.contratista_direccion) b.appendChild(nodoCC("p", "", c.contratista_direccion));
+    if (c.contratista_tel) b.appendChild(nodoCC("p", "", "Tel. " + c.contratista_tel));
+    p.appendChild(b);
+
+    p.appendChild(nodoCC("p", "cclabel", "LA SUMA DE:"));
+    var s = nodoCC("p", "ccsuma");
+    s.appendChild(nodoCC("strong", "", valorEnLetras(c.valor)));
+    s.appendChild(document.createTextNode(" (" + cop(c.valor) + ")"));
+    p.appendChild(s);
+
+    p.appendChild(nodoCC("p", "cclabel", "POR CONCEPTO DE:"));
+    p.appendChild(nodoCC("p", "cctexto", c.concepto));
+    var refs = [];
+    if (c.orden_id) {
+      var ot = state.ordenes.filter(function (o) { return o.id === c.orden_id; })[0];
+      if (ot) refs.push("Orden de trabajo " + codigoOT(ot));
+    }
+    if (c.punto) refs.push("Sede " + nombrePunto(c.punto));
+    if (refs.length) p.appendChild(nodoCC("p", "ccref", refs.join(" · ")));
+
+    if (c.banco || c.numero_cuenta) {
+      p.appendChild(nodoCC("p", "cclabel", "DATOS PARA EL PAGO:"));
+      var pago = [];
+      if (c.banco) pago.push(c.banco);
+      if (c.tipo_cuenta || c.numero_cuenta) {
+        pago.push((c.tipo_cuenta ? (c.tipo_cuenta === "Depósito electrónico" ? "Depósito electrónico" : "Cuenta de " + c.tipo_cuenta.toLowerCase()) : "Cuenta") +
+          (c.numero_cuenta ? " No. " + c.numero_cuenta : ""));
+      }
+      pago.push("A nombre de " + (c.titular_cuenta || c.contratista));
+      p.appendChild(nodoCC("p", "cctexto", pago.join("\n")));
+    }
+    if (c.observaciones) {
+      p.appendChild(nodoCC("p", "cclabel", "OBSERVACIONES:"));
+      p.appendChild(nodoCC("p", "cctexto", c.observaciones));
+    }
+    if (c.declaracion_iva) p.appendChild(nodoCC("p", "ccdecl", CC_DECLARACION));
+
+    p.appendChild(nodoCC("p", "ccatte", "Atentamente,"));
+    var firma = nodoCC("div", "ccfirma");
+    firma.appendChild(nodoCC("div", "ccfirmaesp"));
+    firma.appendChild(nodoCC("div", "ccfirmalinea"));
+    firma.appendChild(nodoCC("p", "ccfuerte", String(c.contratista).toUpperCase()));
+    firma.appendChild(nodoCC("p", "", sigla + " No. " + c.numero_doc));
+    firma.appendChild(nodoCC("p", "ccnota", "Firma del contratista"));
+    p.appendChild(firma);
+  }
+
+  function verCuenta(c) {
+    ccViendo = c;
+    pintarDocumento(c);
+    ccd.editar.hidden = soloLectura() || c.estado !== "Pendiente";
+    ccd.overlay.hidden = false;
+    document.body.classList.add("cc-doc-abierto");
+    ccd.overlay.scrollTop = 0;
+  }
+  function cerrarVerCuenta() {
+    ccd.overlay.hidden = true;
+    ccViendo = null;
+    document.body.classList.remove("cc-doc-abierto");
+  }
+
+  /* El nombre del PDF sale del título de la página. */
+  var tituloAntesDeImprimir = null;
+  function imprimirCuenta() {
+    if (!ccViendo) return;
+    tituloAntesDeImprimir = document.title;
+    document.title = "Cuenta de cobro " + codigoCC(ccViendo) + " " + ccViendo.contratista;
+    window.print();
+    setTimeout(function () {
+      if (tituloAntesDeImprimir !== null) { document.title = tituloAntesDeImprimir; tituloAntesDeImprimir = null; }
+    }, 1500);
+  }
+  window.addEventListener("afterprint", function () {
+    if (tituloAntesDeImprimir !== null) { document.title = tituloAntesDeImprimir; tituloAntesDeImprimir = null; }
+  });
+
+  document.getElementById("ccDocImprimir").addEventListener("click", imprimirCuenta);
+  document.getElementById("ccDocCerrar").addEventListener("click", cerrarVerCuenta);
+  ccd.editar.addEventListener("click", function () {
+    var c = ccViendo;
+    cerrarVerCuenta();
+    if (c) abrirCuenta(c, null);
+  });
+
+  function cerrarCapaCuenta() {
+    if (!ccf.overlay.hidden) { cerrarCuenta(); return true; }
+    if (!ccd.overlay.hidden) { cerrarVerCuenta(); return true; }
+    return false;
+  }
+
+  document.getElementById("masCuentas").addEventListener("click", function () { abrirMas(false); irASeccion("cuentas"); });
+  document.getElementById("btnCuentas").addEventListener("click", function () { abrirMenu(false); irASeccion("cuentas"); });
 
   /* Cambios de otras personas, en vivo. */
   function escucharCambios() {
@@ -11611,6 +12386,7 @@ body.estado-en-menu .estadobar { display: none; }
       .on("postgres_changes", { event: "*", schema: "public", table: "comentarios" }, cargarComentarios)
       .on("postgres_changes", { event: "*", schema: "public", table: "estado_coordinador" }, cargarEstado)
       .on("postgres_changes", { event: "*", schema: "public", table: "ordenes_trabajo" }, cambioOrden)
+      .on("postgres_changes", { event: "*", schema: "public", table: "cuentas_cobro" }, function () { cargarCuentas(); })
       .subscribe();
   }
 

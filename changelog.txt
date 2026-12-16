@@ -10,6 +10,17 @@ Las versiones anteriores a la 2.4.2 se numeraron después, a partir del historia
 La más reciente va primero. Fechas en hora de Colombia.
 
 
+VERSIÓN 2.7 · CUENTAS DE COBRO
+------------------------------
+
+2.7.0 · 2026-12-16 · Cuentas de cobro de contratistas
+  - Nueva sección "Cuentas de cobro" (en "Más" y en el menú). Se escriben el nombre, el tipo y el número de documento del contratista, se elige la empresa a la que se cobra (BUFFALO RIBS S.A.S, NIT 902.038.051-2, o INVERSIONES BRC COMPANY S.A.S, NIT 901.927.524-5), el concepto y el valor, y la app arma la cuenta numerada CC-año-número con el valor en letras.
+  - El documento se ve en la app y se imprime o se guarda en PDF con "Imprimir o guardar PDF". Lleva el espacio para la firma del contratista, con su nombre y documento debajo.
+  - Opcionales: teléfono y dirección del contratista, sede, datos para el pago (banco, tipo y número de cuenta, titular), observaciones y la declaración de que el contratista no es responsable de IVA ni está obligado a facturar.
+  - Se puede generar desde una orden de trabajo (menú "⋯" de la orden, "Generar cuenta de cobro") o elegir la orden en el formulario: llegan el contratista, el concepto, la sede y el valor. Los contratistas que ya tienen cuentas u órdenes se sugieren al escribir el nombre y llenan sus datos.
+  - Cada cuenta se marca pagada con la fecha del pago, o se anula. La lista muestra el total pendiente por empresa. Gerencia las ve e imprime sin poder cambiarlas.
+
+
 VERSIÓN 2.6 · ÓRDENES DE TRABAJO
 --------------------------------
 
